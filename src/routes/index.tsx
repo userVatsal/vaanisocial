@@ -146,34 +146,22 @@ function Landing() {
 
         {/* BHARAT LANGUAGES */}
         <section id="community" className="py-16 md:py-24">
-          <div className="grid gap-12 md:grid-cols-2 md:items-center">
-            <div>
+          <Reveal>
+            <div className="text-center">
               <SectionEyebrow>
                 <Languages className="h-3.5 w-3.5" /> 22 Indian languages
               </SectionEyebrow>
-              <h2 className="mt-3 font-serif text-4xl text-t1 md:text-5xl">
+              <h2 className="mx-auto mt-3 max-w-2xl font-serif text-4xl text-t1 md:text-5xl">
                 Indian languages, treated as first class.
               </h2>
-              <p className="mt-5 text-[15px] leading-relaxed text-t2">
+              <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-t2">
                 Hindi, Tamil, Telugu, Bengali, Marathi, Punjabi, Kannada,
-                Malayalam, Gujarati, Odia, Assamese — not as
-                Google-Translate afterthoughts, but as native citizens of the
-                feed. Translate any post, write in any script, follow voices in
-                any language.
+                Malayalam, Gujarati, Odia, Assamese — not as Google-Translate
+                afterthoughts, but as native citizens of the feed.
               </p>
             </div>
-            <div className="grid grid-cols-3 gap-3 text-center font-serif text-2xl text-t1">
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">हिन्दी</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">தமிழ்</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">తెలుగు</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">বাংলা</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">मराठी</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ಕನ್ನಡ</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ਪੰਜਾਬੀ</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">മലയാളം</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ગુજરાતી</span>
-            </div>
-          </div>
+          </Reveal>
+          <LanguageMarquee />
         </section>
 
         {/* FOR BUSINESS / LAUNCH PAD */}
