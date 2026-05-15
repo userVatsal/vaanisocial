@@ -103,9 +103,7 @@ function Landing() {
                 <div className="h-[420px] w-[220px] overflow-hidden rounded-[2.25rem] bg-page p-4 text-left">
                   <div className="text-xs font-medium text-t3">vaani · Feed</div>
                   <div className="mt-3 space-y-3">
-                    <MiniPost name="Aanya" handle="aanya" body="Building in Bharat just hits different. The energy in Bangalore right now." />
-                    <MiniPost name="Rohan" handle="rohan_k" body="हिन्दी में लिखना अब normal लगता है। यही तो चाहिए था।" />
-                    <MiniPost name="Devika" handle="devika" body="My Tamil community on vaani feels like home. Not a translation, the real thing." />
+                    <CyclingMiniPosts />
                   </div>
                 </div>
               </div>
