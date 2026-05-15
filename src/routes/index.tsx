@@ -61,7 +61,7 @@ function Landing() {
       {/* HEADER */}
       <header className="border-b border-g2 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="font-serif text-3xl italic text-t1">
+          <Link to="/" className="font-serif text-3xl text-t1">
             vaani
           </Link>
           <nav className="hidden items-center gap-8 md:flex">
