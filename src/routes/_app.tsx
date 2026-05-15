@@ -1,0 +1,34 @@
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useSession } from "@/hooks/use-session";
+import { AppLayout } from "@/components/app-layout";
+
+export const Route = createFileRoute("/_app")({
+  component: AppShell,
+});
+
+function AppShell() {
+  const { user, loading } = useSession();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate({ to: "/login" });
+    }
+  }, [loading, user, navigate]);
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-page">
+        <div className="text-t2">Loading…</div>
+      </div>
+    );
+  }
+
+  return (
+    <AppLayout>
+      <Outlet />
+    </AppLayout>
+  );
+}

@@ -9,38 +9,169 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
+import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
+import { Route as AppVaakIdRouteImport } from './routes/_app/vaak.$id'
+import { Route as AppSabhasSlugRouteImport } from './routes/_app/sabhas.$slug'
+import { Route as AppProfileUsernameRouteImport } from './routes/_app/profile.$username'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSabhasIndexRoute = AppSabhasIndexRouteImport.update({
+  id: '/sabhas/',
+  path: '/sabhas/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVaakIdRoute = AppVaakIdRouteImport.update({
+  id: '/vaak/$id',
+  path: '/vaak/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSabhasSlugRoute = AppSabhasSlugRouteImport.update({
+  id: '/sabhas/$slug',
+  path: '/sabhas/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileUsernameRoute = AppProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/home': typeof AppHomeRoute
+  '/profile/$username': typeof AppProfileUsernameRoute
+  '/sabhas/$slug': typeof AppSabhasSlugRoute
+  '/vaak/$id': typeof AppVaakIdRoute
+  '/profile/': typeof AppProfileIndexRoute
+  '/sabhas/': typeof AppSabhasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/home': typeof AppHomeRoute
+  '/profile/$username': typeof AppProfileUsernameRoute
+  '/sabhas/$slug': typeof AppSabhasSlugRoute
+  '/vaak/$id': typeof AppVaakIdRoute
+  '/profile': typeof AppProfileIndexRoute
+  '/sabhas': typeof AppSabhasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/_app/home': typeof AppHomeRoute
+  '/_app/profile/$username': typeof AppProfileUsernameRoute
+  '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
+  '/_app/vaak/$id': typeof AppVaakIdRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
+  '/_app/sabhas/': typeof AppSabhasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/home'
+    | '/profile/$username'
+    | '/sabhas/$slug'
+    | '/vaak/$id'
+    | '/profile/'
+    | '/sabhas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/home'
+    | '/profile/$username'
+    | '/sabhas/$slug'
+    | '/vaak/$id'
+    | '/profile'
+    | '/sabhas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/signup'
+    | '/_app/home'
+    | '/_app/profile/$username'
+    | '/_app/sabhas/$slug'
+    | '/_app/vaak/$id'
+    | '/_app/profile/'
+    | '/_app/sabhas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +179,77 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sabhas/': {
+      id: '/_app/sabhas/'
+      path: '/sabhas'
+      fullPath: '/sabhas/'
+      preLoaderRoute: typeof AppSabhasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/vaak/$id': {
+      id: '/_app/vaak/$id'
+      path: '/vaak/$id'
+      fullPath: '/vaak/$id'
+      preLoaderRoute: typeof AppVaakIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sabhas/$slug': {
+      id: '/_app/sabhas/$slug'
+      path: '/sabhas/$slug'
+      fullPath: '/sabhas/$slug'
+      preLoaderRoute: typeof AppSabhasSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/$username': {
+      id: '/_app/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof AppProfileUsernameRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppHomeRoute: typeof AppHomeRoute
+  AppProfileUsernameRoute: typeof AppProfileUsernameRoute
+  AppSabhasSlugRoute: typeof AppSabhasSlugRoute
+  AppVaakIdRoute: typeof AppVaakIdRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
+  AppSabhasIndexRoute: typeof AppSabhasIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppHomeRoute: AppHomeRoute,
+  AppProfileUsernameRoute: AppProfileUsernameRoute,
+  AppSabhasSlugRoute: AppSabhasSlugRoute,
+  AppVaakIdRoute: AppVaakIdRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
+  AppSabhasIndexRoute: AppSabhasIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
