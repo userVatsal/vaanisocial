@@ -114,32 +114,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-page text-t1">
-      {/* Mobile top header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-g2 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
-        <Link to="/home" className="font-serif text-2xl text-t1">vaani</Link>
-        <div className="flex items-center gap-1">
-          <Link
-            to="/notifications"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-t1 hover:bg-g1"
-            aria-label="Notifications"
-          >
-            <Bell className="h-5 w-5" />
-            {unread && unread > 0 ? (
-              <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-[16px] animate-[vaaniScaleIn_0.3s_ease-out] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
-                {unread > 9 ? "9+" : unread}
-              </span>
-            ) : null}
-          </Link>
-          <button
-            onClick={() => setMoreOpen(true)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-t1 hover:bg-g1"
-            aria-label="Menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        </div>
-      </header>
-
       <div className="mx-auto flex w-full max-w-[1200px] gap-6 px-4 md:px-6">
         {/* Left sidebar */}
         <aside className="sticky top-0 hidden h-screen shrink-0 flex-col justify-between py-6 md:flex md:w-[240px] lg:w-[260px]">
