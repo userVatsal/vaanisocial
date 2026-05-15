@@ -235,6 +235,9 @@ function Landing() {
           </div>
         </section>
 
+        {/* PRICING / PAYMENTS */}
+        <PricingSection />
+
         {/* FINAL DOWNLOAD CTA */}
         <section className="py-20 text-center md:py-28">
           <h2 className="mx-auto max-w-3xl font-serif text-4xl leading-tight text-t1 md:text-6xl">
