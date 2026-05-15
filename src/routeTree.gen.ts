@@ -17,10 +17,11 @@ import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
-import { Route as ApiPublicAuthEmailHookRouteImport } from './routes/api/public/auth-email-hook'
 import { Route as AppVaakIdRouteImport } from './routes/_app/vaak.$id'
 import { Route as AppSabhasSlugRouteImport } from './routes/_app/sabhas.$slug'
 import { Route as AppProfileUsernameRouteImport } from './routes/_app/profile.$username'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -61,11 +62,6 @@ const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
   path: '/profile/',
   getParentRoute: () => AppRoute,
 } as any)
-const ApiPublicAuthEmailHookRoute = ApiPublicAuthEmailHookRouteImport.update({
-  id: '/api/public/auth-email-hook',
-  path: '/api/public/auth-email-hook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppVaakIdRoute = AppVaakIdRouteImport.update({
   id: '/vaak/$id',
   path: '/vaak/$id',
@@ -81,6 +77,16 @@ const AppProfileUsernameRoute = AppProfileUsernameRouteImport.update({
   path: '/profile/$username',
   getParentRoute: () => AppRoute,
 } as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -91,9 +97,10 @@ export interface FileRoutesByFullPath {
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
-  '/api/public/auth-email-hook': typeof ApiPublicAuthEmailHookRoute
   '/profile/': typeof AppProfileIndexRoute
   '/sabhas/': typeof AppSabhasIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,9 +111,10 @@ export interface FileRoutesByTo {
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
-  '/api/public/auth-email-hook': typeof ApiPublicAuthEmailHookRoute
   '/profile': typeof AppProfileIndexRoute
   '/sabhas': typeof AppSabhasIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,9 +127,10 @@ export interface FileRoutesById {
   '/_app/profile/$username': typeof AppProfileUsernameRoute
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
   '/_app/vaak/$id': typeof AppVaakIdRoute
-  '/api/public/auth-email-hook': typeof ApiPublicAuthEmailHookRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/sabhas/': typeof AppSabhasIndexRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -134,9 +143,10 @@ export interface FileRouteTypes {
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
-    | '/api/public/auth-email-hook'
     | '/profile/'
     | '/sabhas/'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -147,9 +157,10 @@ export interface FileRouteTypes {
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
-    | '/api/public/auth-email-hook'
     | '/profile'
     | '/sabhas'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   id:
     | '__root__'
     | '/'
@@ -161,9 +172,10 @@ export interface FileRouteTypes {
     | '/_app/profile/$username'
     | '/_app/sabhas/$slug'
     | '/_app/vaak/$id'
-    | '/api/public/auth-email-hook'
     | '/_app/profile/'
     | '/_app/sabhas/'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -172,7 +184,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
-  ApiPublicAuthEmailHookRoute: typeof ApiPublicAuthEmailHookRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -233,13 +246,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/api/public/auth-email-hook': {
-      id: '/api/public/auth-email-hook'
-      path: '/api/public/auth-email-hook'
-      fullPath: '/api/public/auth-email-hook'
-      preLoaderRoute: typeof ApiPublicAuthEmailHookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_app/vaak/$id': {
       id: '/_app/vaak/$id'
       path: '/vaak/$id'
@@ -260,6 +266,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/profile/$username'
       preLoaderRoute: typeof AppProfileUsernameRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -290,8 +310,19 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   AuthConfirmRoute: AuthConfirmRoute,
-  ApiPublicAuthEmailHookRoute: ApiPublicAuthEmailHookRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
