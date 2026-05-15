@@ -71,19 +71,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "vaani — The Voice of Bharat" },
+      { title: "vaani - The Voice of Bharat" },
       {
         name: "description",
         content:
           "vaani is the social internet for Bharat. Meaningful conversations, communities, and the next generation of Indian voices online.",
       },
-      { property: "og:title", content: "vaani — The Voice of Bharat" },
+      { property: "og:title", content: "vaani - The Voice of Bharat" },
       {
         property: "og:description",
         content: "Meaningful conversations and communities for Bharat.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "vaani - The Voice of Bharat" },
+      { name: "description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
+      { property: "og:description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
+      { name: "twitter:description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
