@@ -1,126 +1,81 @@
-# vaani MVP Build Plan
+## Where vaani stands today
 
-A minimal, premium social platform for Bharat. Text-only posts (Vaaks), communities (Sabhas), profiles, and a clean home feed (Sansaar). Built on the existing TanStack Start + Lovable Cloud stack.
+**Built (Phase 1 foundation):**
+- Auth (email + password), protected `_app` layout
+- Profiles, Vaaks (post/reply/like/repost/delete), Sansaar feed, Sabhas (list/create/feed)
+- Design system: Instrument Serif + DM Sans, purple accent palette
+- Landing page, login/signup
+- Lovable Cloud schema with RLS on all tables
 
-## 1. Foundation
+**Open from prior thread:**
+- Email verification is still routed through Lovable's managed pipeline with default templates. Branded auth email scaffolding requires a sender domain.
 
-### Design system (`src/styles.css`)
-Replace default tokens with the vaani palette in oklch + semantic mappings:
-- Backgrounds: `--bg #ffffff`, `--page #f7f5fc`, `--g1 #f3f0fb`, `--g2 #e6e1f5`
-- Text: `--t1 #0d0b18`, `--t2 #6b6485`, `--t3 #a9a3c2`
-- Accents: `--pu #6b21d6` (primary), `--pu2 #4338ca`, `--navy #13103c`, `--orange #f97316` (used sparingly)
-- Radius: cards 24px, buttons 12px
-- Shadows: soft, low-opacity purple-tinted
-- Fonts: **Instrument Serif** (headlines), **DM Sans** (UI/body), loaded via Google Fonts in `__root.tsx` head
-- Purple reserved for buttons, active tabs, focus rings, links — never as page background
+---
 
-### Layout shell
-- `AppLayout` component: 3-col on desktop (left sidebar / center feed / right sidebar), single column on mobile with bottom nav
-- Left sidebar: vaani wordmark, nav links (Home, Sabhas, Profile), prominent "Create Vaak" button
-- Right sidebar: placeholder card (suggested Sabhas / "More coming soon")
+## What's left — scoped to Phase 1 (Social Foundation) MVP polish
 
-## 2. Backend (Lovable Cloud)
+### 1. Email verification — finish the loop
+- Set up a sender email domain (vaani-branded)
+- Scaffold branded auth email templates (signup, magic link, recovery, email change) with vaani identity
+- Remove the unused Resend route (`src/routes/api/public/auth-email-hook.ts`) and the `resend` secret reference
+- Verify end-to-end: signup → branded email → `/auth/confirm` → logged in
 
-Enable Lovable Cloud, then create schema via migration:
+### 2. Profile completeness
+- **Settings page** (`/settings`) — edit name, bio, upload avatar
+- Storage bucket `avatars` with per-user folder RLS
+- Wire avatar upload to update `profiles.avatar_url`
+- Show joined date and follower/following counts on profile pages
+- Implement Follow / Unfollow button on `profile.$username`
 
-**Tables**
-- `profiles` (id uuid PK → auth.users, username unique citext, name, bio, avatar_url, created_at)
-- `posts` (id, user_id, content (≤280), reply_to nullable → posts.id, sabha_id nullable → sabhas.id, created_at)
-- `likes` (id, user_id, post_id, unique(user_id,post_id))
-- `reposts` (id, user_id, post_id, created_at, unique(user_id,post_id))
-- `sabhas` (id, slug unique, name, description, creator_id, created_at)
-- `sabha_members` (id, sabha_id, user_id, joined_at, unique(sabha_id,user_id))
-- `follows` (id, follower_id, following_id, unique pair)
+### 3. Vaak thread depth
+- `/vaak/$id` already exists — verify replies render as a proper thread (parent context + nested replies)
+- Reply composer prefilled with `reply_to`
+- Optimistic like/repost states, toast on delete
 
-**RLS**: all enabled. Public read on profiles/posts/sabhas/counts; insert/delete restricted to `auth.uid() = user_id`. Username lowercased + format-validated.
+### 4. Sabhas polish
+- Member count + Join/Leave button on Sabha cards and header
+- Restrict composer on Sabha page to members only
+- Empty states for Sabhas with no posts
 
-**Trigger**: on `auth.users` insert → create `profiles` row using metadata (name, username) and a generated default avatar URL (DiceBear/initials-style, deterministic from username).
+### 5. Landing & SEO
+- Per-route `head()` metadata (title, description, og:image) for `/`, `/login`, `/signup`, `/sabhas`
+- Single H1 per page, semantic HTML pass
+- Canonical tags
 
-**Storage bucket** `avatars` (public) with RLS allowing users to upload/replace only their own folder `avatars/{user_id}/...`.
+### 6. Empty states & loading
+- `EmptyState` component for empty feeds, no Sabhas, no replies
+- Skeleton loaders on feed and profile
 
-**Counts**: derived via SQL views or count queries (no denormalized columns in MVP).
+### 7. Quality pass
+- Mobile bottom nav verification at 889px and below
+- 404 + error boundaries on all routes with loaders
+- Rate-limit / character-count edge cases on composer
 
-## 3. Routes & pages
+---
 
-```
-/                       Landing
-/login                  Login
-/signup                 Signup
-/_authenticated/
-  home                  Sansaar feed (tabs: Sansaar | Desh | Vishwa)
-  sabhas                List + create Sabha
-  sabhas/$slug          Single Sabha feed + join button
-  profile/$username     Profile page (own or other)
-  vaak/$id              Single Vaak + replies thread
-  settings              Edit profile + avatar upload
-```
+## Explicitly out of scope (later phases per your canvas)
 
-- `_authenticated.tsx` layout gates protected routes (redirect to `/login`)
-- Each public route has its own `head()` metadata
-- Desh / Vishwa tabs render a calm "Coming soon" placeholder card
+- Phase 2: Indic translation, regional language UI
+- Phase 3: Launch Pad, company profiles, founder verification
+- Phase 4: Ad network, Vaani Blue subscriptions, sponsored Vaaks, analytics
+- Civic Quality Score (CQS) ranking model
+- Desh / Vishwa tabs (placeholders stay as "Coming soon")
+- AI moderation, recommendation engine
 
-## 4. Features
+---
 
-### Auth
-- Email + password (Lovable Cloud auth). Signup collects name, username, email, password.
-- Username uniqueness checked client-side + DB constraint.
-- `onAuthStateChange` wired in `__root.tsx` to invalidate router + queries.
+## Suggested build order
 
-### Profiles
-- Default avatar = generated gradient/initials (deterministic from username) rendered as `<Avatar>` component fallback
-- Settings page: optional upload to `avatars` bucket; on success update `profiles.avatar_url`
-- Public profile shows: avatar, name, @username, bio, joined date, follower/following counts, user's vaaks tab
-
-### Vaaks (posts)
-- Composer: textarea with live character count, disabled at 280, primary purple button
-- Card: avatar, name, @username, relative time, content, action row (reply, repost, like, share-disabled-for-now)
-- Like: optimistic toggle via mutation
-- Repost: separate `reposts` row; appears in feed with "🔁 reposted by @x" attribution; deduped if user has both original + repost
-- Reply: opens composer prefilled context, creates post with `reply_to`; thread view on `/vaak/$id`
-- Delete: own posts only, confirmation
-
-### Sansaar feed
-- Server fn returns posts (top-level + reposts from anyone) ordered by created_at desc, paginated
-- React Query with infinite scroll or "Load more"
-
-### Sabhas
-- List page: all sabhas with member count + Join/Joined button
-- Create: modal with name, slug (auto from name, editable), description
-- Sabha page: header card (name, description, member count, Join button), composer (members only), feed of posts where `sabha_id = this`
-
-## 5. Components (reusable)
-
-`src/components/`
-- `Avatar` (handles fallback generation)
-- `VaakCard`, `VaakComposer`, `VaakThread`
-- `SabhaCard`, `SabhaHeader`
-- `AppLayout`, `LeftSidebar`, `RightSidebar`, `MobileBottomNav`
-- `Button`, `Input`, `Textarea` — restyled shadcn primitives matching tokens
-- `EmptyState`, `LoadingSpinner`
-
-## 6. Landing page
-
-Single column, generous whitespace.
-- Nav: vaani wordmark left, Login + "Join Early Access" (purple) right
-- Hero: serif headline "The social internet for Bharat.", DM Sans subhead, primary CTA → `/signup`
-- Small tagline strip: "वाणी — The Voice of Bharat"
-- 3 minimal feature cards: Vaak / Sabha / Sansaar
-- Footer: copyright + minimal links
-
-## Out of scope (per spec)
-Video, livestream, marketplace, payments, ads, AI moderation, commerce, monetization, translation, launch pad. Desh + Vishwa tabs are placeholders only.
+1. Email domain + branded auth templates (unblocks real signup flow)
+2. Settings page + avatar upload (Profile completeness)
+3. Follow/unfollow + counts
+4. Sabha join/leave + member-gated composer
+5. Vaak thread + empty/loading states
+6. SEO metadata pass
 
 ## Technical notes
-- Stack: TanStack Start (existing) + Lovable Cloud (Supabase managed). Not Next.js — equivalent SSR/server-fn capability.
-- Data access via `createServerFn` with `requireSupabaseAuth` for mutations; public reads via admin-elevated server fns scoped by query.
-- Avatars: hybrid — generated default on signup via trigger, user can upload later in Settings.
-- Reposts included in MVP as requested.
 
-## Build order
-1. Enable Lovable Cloud + run schema migration + storage bucket
-2. Design tokens + fonts + layout shell
-3. Auth pages + protected layout
-4. Profile page + settings/avatar upload
-5. Vaak composer + Sansaar feed + like/reply/repost/delete
-6. Sabhas (list, create, page, post in sabha)
-7. Landing page polish
+- Use `email_domain--setup_email_infra` then `email_domain--scaffold_auth_email_templates`; deploy `auth-email-hook` edge function
+- Avatar storage: bucket `avatars` (public), RLS scoped to `auth.uid()::text = (storage.foldername(name))[1]`
+- Follows table already exists with correct RLS — just needs UI + server fns
+- All new server-side logic via `createServerFn` with `requireSupabaseAuth`, not edge functions
