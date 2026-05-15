@@ -94,6 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
+      { name: "google-site-verification", content: "oocwMmskFzU31HSK4CB3_pmOBlVsLLdovPI6xrIjzBo" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
