@@ -19,11 +19,14 @@ import { Route as CommunityGuidelinesRouteImport } from './routes/community-guid
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as AppPricingRouteImport } from './routes/_app/pricing'
 import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppBookmarksRouteImport } from './routes/_app/bookmarks'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
 import { Route as AppLaunchpadIndexRouteImport } from './routes/_app/launchpad.index'
@@ -39,6 +42,7 @@ import { Route as AppAgentsHandleRouteImport } from './routes/_app/agents.$handl
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as AppProfileUsernameFollowingRouteImport } from './routes/_app/profile.$username.following'
 import { Route as AppProfileUsernameFollowersRouteImport } from './routes/_app/profile.$username.followers'
 
@@ -91,6 +95,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthConfirmRoute = AuthConfirmRouteImport.update({
   id: '/auth/confirm',
   path: '/auth/confirm',
@@ -106,6 +115,11 @@ const AppSearchRoute = AppSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPricingRoute = AppPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -114,6 +128,11 @@ const AppNotificationsRoute = AppNotificationsRouteImport.update({
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBookmarksRoute = AppBookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSabhasIndexRoute = AppSabhasIndexRouteImport.update({
@@ -192,6 +211,12 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppProfileUsernameFollowingRoute =
   AppProfileUsernameFollowingRouteImport.update({
     id: '/following',
@@ -215,11 +240,14 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/bookmarks': typeof AppBookmarksRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
+  '/pricing': typeof AppPricingRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
@@ -234,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/sabhas/': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
   '/profile/$username/following': typeof AppProfileUsernameFollowingRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -248,11 +277,14 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/bookmarks': typeof AppBookmarksRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
+  '/pricing': typeof AppPricingRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
@@ -267,6 +299,7 @@ export interface FileRoutesByTo {
   '/sabhas': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
   '/profile/$username/following': typeof AppProfileUsernameFollowingRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -283,11 +316,14 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/_app/bookmarks': typeof AppBookmarksRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/pricing': typeof AppPricingRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/_app/agents/$handle': typeof AppAgentsHandleRoute
   '/_app/communities/$slug': typeof AppCommunitiesSlugRoute
   '/_app/launchpad/$slug': typeof AppLaunchpadSlugRoute
@@ -302,6 +338,7 @@ export interface FileRoutesById {
   '/_app/sabhas/': typeof AppSabhasIndexRoute
   '/_app/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
   '/_app/profile/$username/following': typeof AppProfileUsernameFollowingRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -318,11 +355,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/terms'
+    | '/bookmarks'
     | '/home'
     | '/notifications'
+    | '/pricing'
     | '/search'
     | '/settings'
     | '/auth/confirm'
+    | '/checkout/return'
     | '/agents/$handle'
     | '/communities/$slug'
     | '/launchpad/$slug'
@@ -337,6 +377,7 @@ export interface FileRouteTypes {
     | '/sabhas/'
     | '/profile/$username/followers'
     | '/profile/$username/following'
+    | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -351,11 +392,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/terms'
+    | '/bookmarks'
     | '/home'
     | '/notifications'
+    | '/pricing'
     | '/search'
     | '/settings'
     | '/auth/confirm'
+    | '/checkout/return'
     | '/agents/$handle'
     | '/communities/$slug'
     | '/launchpad/$slug'
@@ -370,6 +414,7 @@ export interface FileRouteTypes {
     | '/sabhas'
     | '/profile/$username/followers'
     | '/profile/$username/following'
+    | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -385,11 +430,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/terms'
+    | '/_app/bookmarks'
     | '/_app/home'
     | '/_app/notifications'
+    | '/_app/pricing'
     | '/_app/search'
     | '/_app/settings'
     | '/auth/confirm'
+    | '/checkout/return'
     | '/_app/agents/$handle'
     | '/_app/communities/$slug'
     | '/_app/launchpad/$slug'
@@ -404,6 +452,7 @@ export interface FileRouteTypes {
     | '/_app/sabhas/'
     | '/_app/profile/$username/followers'
     | '/_app/profile/$username/following'
+    | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -421,6 +470,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -498,6 +549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/return': {
+      id: '/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/confirm': {
       id: '/auth/confirm'
       path: '/auth/confirm'
@@ -519,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSearchRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/pricing': {
+      id: '/_app/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof AppPricingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/notifications': {
       id: '/_app/notifications'
       path: '/notifications'
@@ -531,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/bookmarks': {
+      id: '/_app/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/bookmarks'
+      preLoaderRoute: typeof AppBookmarksRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sabhas/': {
@@ -638,6 +710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/profile/$username/following': {
       id: '/_app/profile/$username/following'
       path: '/following'
@@ -669,8 +748,10 @@ const AppProfileUsernameRouteWithChildren =
   AppProfileUsernameRoute._addFileChildren(AppProfileUsernameRouteChildren)
 
 interface AppRouteChildren {
+  AppBookmarksRoute: typeof AppBookmarksRoute
   AppHomeRoute: typeof AppHomeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppPricingRoute: typeof AppPricingRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppAgentsHandleRoute: typeof AppAgentsHandleRoute
@@ -688,8 +769,10 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBookmarksRoute: AppBookmarksRoute,
   AppHomeRoute: AppHomeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppPricingRoute: AppPricingRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppAgentsHandleRoute: AppAgentsHandleRoute,
@@ -720,6 +803,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   AuthConfirmRoute: AuthConfirmRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
@@ -727,13 +812,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

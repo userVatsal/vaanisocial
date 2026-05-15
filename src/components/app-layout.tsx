@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +15,9 @@ const nav = [
   { to: "/launchpad", label: "Launch Pad", icon: Rocket },
   { to: "/agents", label: "AI Agents", icon: Bot },
   { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { to: "/profile", label: "Profile", icon: UserIcon },
+  { to: "/pricing", label: "Pricing", icon: Sparkles },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 

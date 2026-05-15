@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_credits: {
+        Row: {
+          created_at: string
+          credits_total: number
+          credits_used: number
+          environment: string
+          id: string
+          source: string
+          stripe_session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credits_total: number
+          credits_used?: number
+          environment?: string
+          id?: string
+          source?: string
+          stripe_session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits_total?: number
+          credits_used?: number
+          environment?: string
+          id?: string
+          source?: string
+          stripe_session_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       agents: {
         Row: {
           agent_type: string
@@ -63,6 +96,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      bookmarks: {
+        Row: {
+          created_at: string
+          folder: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          folder?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          folder?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       companies: {
         Row: {
@@ -324,11 +381,36 @@ export type Database = {
         }
         Relationships: []
       }
+      post_edits: {
+        Row: {
+          edited_at: string
+          id: string
+          post_id: string
+          previous_content: string
+          user_id: string
+        }
+        Insert: {
+          edited_at?: string
+          id?: string
+          post_id: string
+          previous_content: string
+          user_id: string
+        }
+        Update: {
+          edited_at?: string
+          id?: string
+          post_id?: string
+          previous_content?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           agent_id: string | null
           content: string
           created_at: string
+          edited_at: string | null
           id: string
           reply_to: string | null
           sabha_id: string | null
@@ -338,6 +420,7 @@ export type Database = {
           agent_id?: string | null
           content: string
           created_at?: string
+          edited_at?: string | null
           id?: string
           reply_to?: string | null
           sabha_id?: string | null
@@ -347,6 +430,7 @@ export type Database = {
           agent_id?: string | null
           content?: string
           created_at?: string
+          edited_at?: string | null
           id?: string
           reply_to?: string | null
           sabha_id?: string | null
@@ -389,7 +473,11 @@ export type Database = {
           bio: string | null
           created_at: string
           id: string
+          is_verified: boolean
           name: string
+          pro_until: string | null
+          theme_color: string | null
+          theme_gradient: string | null
           username: string
         }
         Insert: {
@@ -397,7 +485,11 @@ export type Database = {
           bio?: string | null
           created_at?: string
           id: string
+          is_verified?: boolean
           name: string
+          pro_until?: string | null
+          theme_color?: string | null
+          theme_gradient?: string | null
           username: string
         }
         Update: {
@@ -405,7 +497,11 @@ export type Database = {
           bio?: string | null
           created_at?: string
           id?: string
+          is_verified?: boolean
           name?: string
+          pro_until?: string | null
+          theme_color?: string | null
+          theme_gradient?: string | null
           username?: string
         }
         Relationships: []
@@ -517,6 +613,54 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          environment: string
+          id: string
+          price_id: string
+          product_id: string
+          status: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment?: string
+          id?: string
+          price_id: string
+          product_id: string
+          status?: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment?: string
+          id?: string
+          price_id?: string
+          product_id?: string
+          status?: string
+          stripe_customer_id?: string
+          stripe_subscription_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -553,6 +697,10 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      has_active_pro: {
+        Args: { _env?: string; _user: string }
+        Returns: boolean
       }
       move_to_dlq: {
         Args: {
