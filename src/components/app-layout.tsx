@@ -65,16 +65,16 @@ function NavItem({
   return (
     <Link
       to={to}
-      className={`relative flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition-colors ${
+      className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition-all duration-200 ${
         active
           ? "bg-g1 text-pu font-medium"
-          : "text-t1 hover:bg-g1"
+          : "text-t1 hover:bg-g1 hover:translate-x-0.5"
       }`}
     >
       <span className="relative">
-        <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+        <Icon className={`h-5 w-5 transition-transform duration-200 group-hover:scale-110 ${active ? "scale-110" : ""}`} strokeWidth={active ? 2.25 : 1.75} />
         {badge && badge > 0 ? (
-          <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
+          <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] animate-[vaaniScaleIn_0.3s_ease-out] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
             {badge > 9 ? "9+" : badge}
           </span>
         ) : null}
