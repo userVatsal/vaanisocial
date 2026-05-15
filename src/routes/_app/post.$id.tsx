@@ -8,7 +8,17 @@ import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
 export const Route = createFileRoute("/_app/post/$id")({
-  head: () => ({ meta: [{ title: "Post — vaani" }] }),
+  head: ({ params }) => ({
+    meta: [
+      { title: "Post — vaani" },
+      { name: "description", content: "Read and reply to a post on vaani — the Bharat-first social platform for thoughtful conversation." },
+      { property: "og:title", content: "Post on vaani" },
+      { property: "og:description", content: "Read and reply to this post on vaani." },
+      { property: "og:url", content: `https://vaani.life/post/${params.id}` },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: `https://vaani.life/post/${params.id}` }],
+  }),
   component: Thread,
 });
 

@@ -5,8 +5,12 @@ export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy Policy — vaani" },
-      { name: "description", content: "How vaani handles your personal data and privacy." },
+      { name: "description", content: "How vaani handles your personal data, what we collect, what we don't, and your rights as a user on the platform." },
+      { property: "og:title", content: "Privacy Policy — vaani" },
+      { property: "og:description", content: "How vaani handles your personal data and protects your privacy." },
+      { property: "og:url", content: "https://vaani.life/privacy" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/privacy" }],
   }),
   component: () => (
     <MarketingPage title="Privacy Policy">

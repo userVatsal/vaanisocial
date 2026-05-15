@@ -7,8 +7,21 @@ export const Route = createFileRoute("/about")({
       { title: "About — vaani" },
       { name: "description", content: "vaani is a Bharat-first social platform for meaningful conversations, communities and creators across India." },
       { property: "og:title", content: "About vaani" },
-      { property: "og:description", content: "Why we are building India's own social internet." },
+      { property: "og:description", content: "Why we are building India's own social internet — text-first, community-led, made in Bharat." },
+      { property: "og:url", content: "https://vaani.life/about" },
+      { property: "og:type", content: "article" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/about" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: "About vaani",
+        url: "https://vaani.life/about",
+        description: "Why we are building India's own social internet.",
+      }),
+    }],
   }),
   component: () => (
     <MarketingPage title="A social internet, made in Bharat.">

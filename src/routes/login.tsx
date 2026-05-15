@@ -5,7 +5,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — vaani" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — vaani" },
+      { name: "description", content: "Sign in to vaani, the Bharat-first social platform for meaningful conversations and communities." },
+      { property: "og:title", content: "Sign in — vaani" },
+      { property: "og:description", content: "Sign in to your vaani account." },
+      { property: "og:url", content: "https://vaani.life/login" },
+    ],
+    links: [{ rel: "canonical", href: "https://vaani.life/login" }],
+  }),
   component: Login,
 });
 
