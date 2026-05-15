@@ -89,12 +89,12 @@ function LaunchPadList() {
           <p className="mt-2 text-sm text-t2">Be the first to launch on vaani.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-g2">
+        <ul className="stagger-children divide-y divide-g2">
           {companies.map((c) => {
             const count = (c.upvotes as any)?.[0]?.count ?? 0;
             const upvoted = myUpvotes?.has(c.id);
             return (
-              <li key={c.id} className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5">
+              <li key={c.id} className="flex items-start gap-3 px-4 py-4 transition-all duration-200 hover:bg-g1/40 md:px-5">
                 <Link to="/launchpad/$slug" params={{ slug: c.slug }} className="shrink-0">
                   {c.logo_url ? (
                     <img src={c.logo_url} alt={c.name} className="h-12 w-12 rounded-2xl object-cover" />
@@ -145,12 +145,12 @@ function UpvoteButton({ companyId, count, upvoted }: { companyId: string; count:
   return (
     <button
       onClick={toggle}
-      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-        upvoted ? "border-pu bg-pu/5 text-pu" : "border-g2 bg-white text-t2 hover:border-pu/40 hover:text-pu"
+      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
+        upvoted ? "border-pu bg-pu/5 text-pu scale-105" : "border-g2 bg-white text-t2 hover:border-pu/40 hover:text-pu hover:-translate-y-0.5"
       }`}
     >
-      <ArrowUp className="h-4 w-4" strokeWidth={2.25} />
-      {count}
+      <ArrowUp className={`h-4 w-4 transition-transform ${upvoted ? "translate-y-0" : ""}`} strokeWidth={2.25} />
+      <span key={count} className="animate-[vaaniScaleIn_0.3s_ease-out]">{count}</span>
     </button>
   );
 }

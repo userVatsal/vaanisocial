@@ -41,7 +41,7 @@ function BookmarksPage() {
         folders.map((folder) => (
           <section key={folder} className="mt-6">
             <h2 className="text-sm font-medium uppercase tracking-wide text-t2">{folder}</h2>
-            <ul className="mt-2 divide-y divide-g2 rounded-2xl border border-g2 bg-white">
+            <ul className="stagger-children mt-2 divide-y divide-g2 rounded-2xl border border-g2 bg-white">
               {(rows as any[])
                 .filter((r) => r.folder === folder)
                 .map((r) => (
