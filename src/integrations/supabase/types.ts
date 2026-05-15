@@ -14,6 +14,127 @@ export type Database = {
   }
   public: {
     Tables: {
+      agents: {
+        Row: {
+          agent_type: string
+          avatar_url: string | null
+          created_at: string
+          description: string | null
+          handle: string
+          id: string
+          is_active: boolean
+          name: string
+          owner_company_id: string | null
+          owner_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_type?: string
+          avatar_url?: string | null
+          created_at?: string
+          description?: string | null
+          handle: string
+          id?: string
+          is_active?: boolean
+          name: string
+          owner_company_id?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_type?: string
+          avatar_url?: string | null
+          created_at?: string
+          description?: string | null
+          handle?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          owner_company_id?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agents_owner_company_id_fkey"
+            columns: ["owner_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          created_at: string
+          creator_id: string
+          description: string | null
+          id: string
+          launching_at: string | null
+          logo_url: string | null
+          name: string
+          slug: string
+          tagline: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          id?: string
+          launching_at?: string | null
+          logo_url?: string | null
+          name: string
+          slug: string
+          tagline?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          id?: string
+          launching_at?: string | null
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          tagline?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_upvotes: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_upvotes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -205,6 +326,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          agent_id: string | null
           content: string
           created_at: string
           id: string
@@ -213,6 +335,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          agent_id?: string | null
           content: string
           created_at?: string
           id?: string
@@ -221,6 +344,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          agent_id?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -229,6 +353,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "posts_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "posts_reply_to_fkey"
             columns: ["reply_to"]

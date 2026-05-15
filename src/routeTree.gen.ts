@@ -25,12 +25,16 @@ import { Route as AppNotificationsRouteImport } from './routes/_app/notification
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
+import { Route as AppLaunchpadIndexRouteImport } from './routes/_app/launchpad.index'
 import { Route as AppCommunitiesIndexRouteImport } from './routes/_app/communities.index'
+import { Route as AppAgentsIndexRouteImport } from './routes/_app/agents.index'
 import { Route as AppVaakIdRouteImport } from './routes/_app/vaak.$id'
 import { Route as AppSabhasSlugRouteImport } from './routes/_app/sabhas.$slug'
 import { Route as AppProfileUsernameRouteImport } from './routes/_app/profile.$username'
 import { Route as AppPostIdRouteImport } from './routes/_app/post.$id'
+import { Route as AppLaunchpadSlugRouteImport } from './routes/_app/launchpad.$slug'
 import { Route as AppCommunitiesSlugRouteImport } from './routes/_app/communities.$slug'
+import { Route as AppAgentsHandleRouteImport } from './routes/_app/agents.$handle'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -116,9 +120,19 @@ const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
   path: '/profile/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLaunchpadIndexRoute = AppLaunchpadIndexRouteImport.update({
+  id: '/launchpad/',
+  path: '/launchpad/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCommunitiesIndexRoute = AppCommunitiesIndexRouteImport.update({
   id: '/communities/',
   path: '/communities/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppVaakIdRoute = AppVaakIdRouteImport.update({
@@ -141,9 +155,19 @@ const AppPostIdRoute = AppPostIdRouteImport.update({
   path: '/post/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLaunchpadSlugRoute = AppLaunchpadSlugRouteImport.update({
+  id: '/launchpad/$slug',
+  path: '/launchpad/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCommunitiesSlugRoute = AppCommunitiesSlugRouteImport.update({
   id: '/communities/$slug',
   path: '/communities/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsHandleRoute = AppAgentsHandleRouteImport.update({
+  id: '/agents/$handle',
+  path: '/agents/$handle',
   getParentRoute: () => AppRoute,
 } as any)
 const LovableEmailQueueProcessRoute =
@@ -189,12 +213,16 @@ export interface FileRoutesByFullPath {
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
+  '/agents/': typeof AppAgentsIndexRoute
   '/communities/': typeof AppCommunitiesIndexRoute
+  '/launchpad/': typeof AppLaunchpadIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/sabhas/': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -217,12 +245,16 @@ export interface FileRoutesByTo {
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
+  '/agents': typeof AppAgentsIndexRoute
   '/communities': typeof AppCommunitiesIndexRoute
+  '/launchpad': typeof AppLaunchpadIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/sabhas': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -247,12 +279,16 @@ export interface FileRoutesById {
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/_app/agents/$handle': typeof AppAgentsHandleRoute
   '/_app/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/_app/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/_app/post/$id': typeof AppPostIdRoute
   '/_app/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
   '/_app/vaak/$id': typeof AppVaakIdRoute
+  '/_app/agents/': typeof AppAgentsIndexRoute
   '/_app/communities/': typeof AppCommunitiesIndexRoute
+  '/_app/launchpad/': typeof AppLaunchpadIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/sabhas/': typeof AppSabhasIndexRoute
   '/_app/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -277,12 +313,16 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/auth/confirm'
+    | '/agents/$handle'
     | '/communities/$slug'
+    | '/launchpad/$slug'
     | '/post/$id'
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
+    | '/agents/'
     | '/communities/'
+    | '/launchpad/'
     | '/profile/'
     | '/sabhas/'
     | '/profile/$username/followers'
@@ -305,12 +345,16 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/auth/confirm'
+    | '/agents/$handle'
     | '/communities/$slug'
+    | '/launchpad/$slug'
     | '/post/$id'
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
+    | '/agents'
     | '/communities'
+    | '/launchpad'
     | '/profile'
     | '/sabhas'
     | '/profile/$username/followers'
@@ -334,12 +378,16 @@ export interface FileRouteTypes {
     | '/_app/search'
     | '/_app/settings'
     | '/auth/confirm'
+    | '/_app/agents/$handle'
     | '/_app/communities/$slug'
+    | '/_app/launchpad/$slug'
     | '/_app/post/$id'
     | '/_app/profile/$username'
     | '/_app/sabhas/$slug'
     | '/_app/vaak/$id'
+    | '/_app/agents/'
     | '/_app/communities/'
+    | '/_app/launchpad/'
     | '/_app/profile/'
     | '/_app/sabhas/'
     | '/_app/profile/$username/followers'
@@ -479,11 +527,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/launchpad/': {
+      id: '/_app/launchpad/'
+      path: '/launchpad'
+      fullPath: '/launchpad/'
+      preLoaderRoute: typeof AppLaunchpadIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/communities/': {
       id: '/_app/communities/'
       path: '/communities'
       fullPath: '/communities/'
       preLoaderRoute: typeof AppCommunitiesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents/': {
+      id: '/_app/agents/'
+      path: '/agents'
+      fullPath: '/agents/'
+      preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/vaak/$id': {
@@ -514,11 +576,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPostIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/launchpad/$slug': {
+      id: '/_app/launchpad/$slug'
+      path: '/launchpad/$slug'
+      fullPath: '/launchpad/$slug'
+      preLoaderRoute: typeof AppLaunchpadSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/communities/$slug': {
       id: '/_app/communities/$slug'
       path: '/communities/$slug'
       fullPath: '/communities/$slug'
       preLoaderRoute: typeof AppCommunitiesSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents/$handle': {
+      id: '/_app/agents/$handle'
+      path: '/agents/$handle'
+      fullPath: '/agents/$handle'
+      preLoaderRoute: typeof AppAgentsHandleRouteImport
       parentRoute: typeof AppRoute
     }
     '/lovable/email/queue/process': {
@@ -577,12 +653,16 @@ interface AppRouteChildren {
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppAgentsHandleRoute: typeof AppAgentsHandleRoute
   AppCommunitiesSlugRoute: typeof AppCommunitiesSlugRoute
+  AppLaunchpadSlugRoute: typeof AppLaunchpadSlugRoute
   AppPostIdRoute: typeof AppPostIdRoute
   AppProfileUsernameRoute: typeof AppProfileUsernameRouteWithChildren
   AppSabhasSlugRoute: typeof AppSabhasSlugRoute
   AppVaakIdRoute: typeof AppVaakIdRoute
+  AppAgentsIndexRoute: typeof AppAgentsIndexRoute
   AppCommunitiesIndexRoute: typeof AppCommunitiesIndexRoute
+  AppLaunchpadIndexRoute: typeof AppLaunchpadIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSabhasIndexRoute: typeof AppSabhasIndexRoute
 }
@@ -592,12 +672,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppNotificationsRoute: AppNotificationsRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppAgentsHandleRoute: AppAgentsHandleRoute,
   AppCommunitiesSlugRoute: AppCommunitiesSlugRoute,
+  AppLaunchpadSlugRoute: AppLaunchpadSlugRoute,
   AppPostIdRoute: AppPostIdRoute,
   AppProfileUsernameRoute: AppProfileUsernameRouteWithChildren,
   AppSabhasSlugRoute: AppSabhasSlugRoute,
   AppVaakIdRoute: AppVaakIdRoute,
+  AppAgentsIndexRoute: AppAgentsIndexRoute,
   AppCommunitiesIndexRoute: AppCommunitiesIndexRoute,
+  AppLaunchpadIndexRoute: AppLaunchpadIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSabhasIndexRoute: AppSabhasIndexRoute,
 }
