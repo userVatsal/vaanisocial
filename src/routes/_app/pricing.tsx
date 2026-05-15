@@ -78,26 +78,26 @@ function PricingPage() {
       : { id: "credits_100_usd", amount: 5.99 };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-8 md:py-10">
       <div className="text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-g2 bg-white px-3 py-1 text-xs text-t2">
           <Sparkles size={14} className="text-pu" /> vaani Pro
         </div>
-        <h1 className="mt-4 font-serif text-4xl text-t1">
+        <h1 className="mt-4 font-serif text-3xl leading-tight text-t1 md:text-4xl">
           Build your voice on Bharat's social platform.
         </h1>
-        <p className="mt-2 text-t2">
+        <p className="mx-auto mt-2 max-w-md text-sm text-t2 md:text-base">
           Unlock the verified badge, profile theming, longer posts, more agents and analytics.
         </p>
       </div>
 
-      <div className="mt-6 flex justify-center gap-2">
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
         <div className="inline-flex rounded-xl border border-g2 bg-white p-1">
           {(["inr", "usd"] as Currency[]).map((c) => (
             <button
               key={c}
               onClick={() => setCurrency(c)}
-              className={`px-3 py-1.5 text-sm rounded-lg ${currency === c ? "bg-pu text-white" : "text-t2"}`}
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${currency === c ? "bg-pu text-white" : "text-t2"}`}
             >
               {c.toUpperCase()}
             </button>
@@ -108,7 +108,7 @@ function PricingPage() {
             <button
               key={i}
               onClick={() => setInterval(i)}
-              className={`px-3 py-1.5 text-sm rounded-lg ${interval === i ? "bg-pu text-white" : "text-t2"}`}
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${interval === i ? "bg-pu text-white" : "text-t2"}`}
             >
               {i === "month" ? "Monthly" : "Yearly · save"}
             </button>
@@ -116,7 +116,7 @@ function PricingPage() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:gap-6 md:grid-cols-3">
         {/* Pro */}
         <div className="rounded-2xl border border-pu/30 bg-white p-6 shadow-elegant">
           <div className="flex items-center gap-2">
