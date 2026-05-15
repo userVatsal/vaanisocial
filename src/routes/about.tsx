@@ -25,7 +25,7 @@ export const Route = createFileRoute("/about")({
         <li>An advertising network built in India, for India, is overdue.</li>
       </ul>
       <h2>Where we are</h2>
-      <p>We are early. The product is intentionally small today — text posts (Vaaks), communities (Sabhas) and a calmer feed. Bharat-language support, the Launch Pad for startups, and a creator-first ad network are on the way.</p>
+      <p>We are early. The product is intentionally small today — short text posts, topic communities and a calmer chronological feed. Bharat-language support, the Launch Pad for startups, and a creator-first ad network are on the way.</p>
       <p>If any of this resonates, we'd love to have you on board.</p>
     </MarketingPage>
   ),

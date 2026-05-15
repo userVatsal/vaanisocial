@@ -89,11 +89,11 @@ export function VaakCard({
       const { error } = await supabase.from("posts").delete().eq("id", vaak.id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Vaak deleted"); invalidate(); },
+    onSuccess: () => { toast.success("Post deleted"); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const goThread = () => navigate({ to: "/vaak/$id", params: { id: vaak.id } });
+  const goThread = () => navigate({ to: "/post/$id", params: { id: vaak.id } });
 
   return (
     <article
@@ -141,7 +141,7 @@ export function VaakCard({
               <>
                 <span className="text-t3">·</span>
                 <Link
-                  to="/sabhas/$slug"
+                  to="/communities/$slug"
                   params={{ slug: vaak.sabha.slug }}
                   onClick={(e) => e.stopPropagation()}
                   className="truncate text-pu hover:underline"
@@ -152,7 +152,7 @@ export function VaakCard({
             )}
             {user?.id === vaak.user_id && (
               <button
-                onClick={(e) => { e.stopPropagation(); if (confirm("Delete this vaak?")) remove.mutate(); }}
+                onClick={(e) => { e.stopPropagation(); if (confirm("Delete this post?")) remove.mutate(); }}
                 className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
                 title="Delete"
               >

@@ -2,33 +2,33 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSession } from "@/hooks/use-session";
-import { fetchSansaarFeed } from "@/lib/vaaks";
+import { fetchFeed } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
 export const Route = createFileRoute("/_app/home")({
-  head: () => ({ meta: [{ title: "Sansaar — vaani" }] }),
+  head: () => ({ meta: [{ title: "Feed — vaani" }] }),
   component: Home,
 });
 
 const tabs = [
-  { id: "sansaar", label: "Sansaar" },
-  { id: "desh", label: "Desh" },
-  { id: "vishwa", label: "Vishwa" },
+  { id: "feed", label: "Feed" },
+  { id: "india", label: "India" },
+  { id: "world", label: "World" },
 ] as const;
 
 function Home() {
   const { user } = useSession();
-  const [tab, setTab] = useState<typeof tabs[number]["id"]>("sansaar");
+  const [tab, setTab] = useState<typeof tabs[number]["id"]>("feed");
   const { data: vaaks, isLoading } = useQuery({
-    queryKey: ["feed", "sansaar", user?.id ?? null],
-    queryFn: () => fetchSansaarFeed(user?.id ?? null),
+    queryKey: ["feed", "main", user?.id ?? null],
+    queryFn: () => fetchFeed(user?.id ?? null),
   });
 
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 backdrop-blur md:-mx-5 md:px-5">
-        <h1 className="py-3 font-serif text-2xl text-t1">Sansaar</h1>
+        <h1 className="py-3 font-serif text-2xl text-t1">Feed</h1>
         <div className="-mb-px flex gap-1">
           {tabs.map((t) => (
             <button
@@ -50,10 +50,10 @@ function Home() {
       </div>
 
       <div className="mt-6">
-        {tab !== "sansaar" ? (
+        {tab !== "feed" ? (
           <ComingSoon tab={tab} />
         ) : isLoading ? (
-          <p className="px-5 py-12 text-center text-sm text-t2">Loading vaaks…</p>
+          <p className="px-5 py-12 text-center text-sm text-t2">Loading posts…</p>
         ) : !vaaks || vaaks.length === 0 ? (
           <EmptyFeed />
         ) : (
@@ -77,7 +77,7 @@ function EmptyFeed() {
   return (
     <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
       <h3 className="font-serif text-2xl text-t1">It's quiet here.</h3>
-      <p className="mt-2 text-sm text-t2">Share the first vaak and start a conversation.</p>
+      <p className="mt-2 text-sm text-t2">Share the first post and start a conversation.</p>
     </div>
   );
 }

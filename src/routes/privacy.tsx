@@ -15,7 +15,7 @@ export const Route = createFileRoute("/privacy")({
       <h2>1. Information we collect</h2>
       <ul>
         <li><b>Account data</b>: name, username, email address, password (stored hashed), and profile content you choose to add (bio, avatar).</li>
-        <li><b>Content you post</b>: Vaaks, replies, likes, reposts, Sabha memberships and other interactions.</li>
+        <li><b>Content you post</b>: posts, replies, likes, reposts, community memberships and other interactions.</li>
         <li><b>Technical data</b>: device type, IP address, browser, and basic usage telemetry needed to keep the service running and secure.</li>
       </ul>
       <h2>2. How we use it</h2>
