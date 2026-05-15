@@ -33,22 +33,47 @@ function useMyProfile() {
   });
 }
 
+function useUnreadCount() {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: ["notifications-unread", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("recipient_id", user!.id)
+        .is("read_at", null);
+      return count ?? 0;
+    },
+    refetchInterval: 30000,
+  });
+}
+
 function NavItem({
   to,
   label,
   icon: Icon,
   active,
-}: { to: string; label: string; icon: typeof Home; active: boolean }) {
+  badge,
+}: { to: string; label: string; icon: typeof Home; active: boolean; badge?: number }) {
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition-colors ${
+      className={`relative flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition-colors ${
         active
           ? "bg-g1 text-pu font-medium"
           : "text-t1 hover:bg-g1"
       }`}
     >
-      <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+      <span className="relative">
+        <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+        {badge && badge > 0 ? (
+          <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
+            {badge > 9 ? "9+" : badge}
+          </span>
+        ) : null}
+      </span>
       <span>{label}</span>
     </Link>
   );
@@ -57,6 +82,7 @@ function NavItem({
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: me } = useMyProfile();
+  const { data: unread } = useUnreadCount();
   const navigate = useNavigate();
   const [composerOpen, setComposerOpen] = useState(false);
 
