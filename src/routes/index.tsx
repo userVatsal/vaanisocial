@@ -98,8 +98,15 @@ function Landing() {
           />
         </section>
 
-        <footer className="border-t border-g2 py-8 text-center text-sm text-t2">
-          © vaani · Made for Bharat
+        <footer className="border-t border-g2 py-8 text-sm text-t2">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/about" className="hover:text-t1">About</Link>
+            <Link to="/manifesto" className="hover:text-t1">Manifesto</Link>
+            <Link to="/community-guidelines" className="hover:text-t1">Community</Link>
+            <Link to="/privacy" className="hover:text-t1">Privacy</Link>
+            <Link to="/terms" className="hover:text-t1">Terms</Link>
+          </div>
+          <div className="mt-4 text-center">© vaani · Made for Bharat</div>
         </footer>
       </main>
     </div>
