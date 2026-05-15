@@ -189,11 +189,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="mx-auto flex max-w-[640px] items-stretch justify-around px-2 py-1.5">
-          {nav
-            .filter((item) => MOBILE_PRIMARY.indexOf(item.to) >= 0 && MOBILE_PRIMARY.indexOf(item.to) < 2)
-            .map((item) => (
-              <BottomTab key={item.label} item={item} active={isActive(item.to)} unread={unread} profileTo={profileTo} />
-            ))}
+          <BottomTab item={nav[0]} active={isActive("/home")} unread={unread} profileTo={profileTo} />
+          <BottomTab item={nav[1]} active={isActive("/search")} unread={unread} profileTo={profileTo} />
 
           {/* Center compose */}
           <button
@@ -204,11 +201,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <PenSquare className="h-6 w-6" />
           </button>
 
-          {nav
-            .filter((item) => MOBILE_PRIMARY.indexOf(item.to) >= 2)
-            .map((item) => (
-              <BottomTab key={item.label} item={item} active={isActive(item.to)} unread={unread} profileTo={profileTo} />
-            ))}
+          <BottomTab item={nav[5]} active={isActive("/notifications")} unread={unread} profileTo={profileTo} />
+
+          <button
+            onClick={() => setMoreOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] text-t2 transition-colors"
+            aria-label="More"
+          >
+            <Menu className="h-6 w-6" strokeWidth={1.75} />
+            <span className="leading-tight">More</span>
+          </button>
         </div>
       </nav>
 
