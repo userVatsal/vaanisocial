@@ -1,107 +1,68 @@
-# vaani — Remaining Build Plan
+# Plan: English Renaming + Landing Page Rebuild
 
-Scoped to what we can ship now (Phase 1 + scaffolding for Phase 2/3). Each item is sized to be implementable; deeper strategy work (ad network, AI moderation, civic quality scoring) is flagged as later-phase.
+## Part 1 — Rename Indic UI terms to English
 
-## What already exists
+Proposed mapping (most natural fit; flag in chat if you want different words):
 
-- Auth: signup, login, email verification (`/auth/confirm`)
-- App shell (`_app` layout) with: `/home` (feed), `/vaak/$id`, `/sabhas`, `/sabhas/$slug`, `/profile` and `/profile/$username`
-- Email pipeline (branded auth emails via notify.vaani.life)
+| Indic | English | Notes |
+|---|---|---|
+| Vaak | Post | the unit of content |
+| Sabha | Community | groups |
+| Sansaar | Feed | main timeline tab + page title |
 
----
+**Scope**: UI strings, page titles, nav labels, button copy, empty states, meta tags, email templates. **Database column/table names stay as-is** (`posts`, `sabhas`, etc.) — pure code-side rename, no migration. Internal function names (`fetchSansaarFeed`) get renamed for consistency.
 
-## Phase 1 — Social Foundation polish (build now)
+### URL routes
+- `/sabhas` → `/communities` (rename route files, add redirect from old paths)
+- `/sabhas/$slug` → `/communities/$slug`
+- `/vaak/$id` → `/post/$id`
+- `/home` stays (it's the feed)
 
-### 1. Public landing & marketing
-- `/` — hero, value prop ("Voice of Bharat"), feature highlights (Vaaks, Sabhas, Launch Pad teaser), CTA to signup
-- `/about` — mission, founder note, India-first philosophy
-- `/manifesto` — short cultural positioning page (Bharat-first principles)
-- Per-route `head()` metadata, single H1, canonical, og:image
+### Files touched
+- `src/components/app-layout.tsx` — nav labels (Sansaar→Feed, Sabhas→Communities)
+- `src/routes/_app/home.tsx` — tab labels, h1, meta title, query keys
+- `src/routes/_app/vaak.$id.tsx` → `src/routes/_app/post.$id.tsx`
+- `src/routes/_app/sabhas.index.tsx` → `communities.index.tsx`
+- `src/routes/_app/sabhas.$slug.tsx` → `communities.$slug.tsx`
+- `src/components/vaak-card.tsx`, `vaak-composer.tsx`, `composer-dialog.tsx` — copy only ("Post your Vaak" → "Post")
+- `src/lib/vaaks.ts` — rename `fetchSansaarFeed` → `fetchFeed`, update all callers
+- `src/routes/_app/search.tsx`, `notifications.tsx`, `profile.$username.tsx` — string updates
+- `src/routes/about.tsx`, `manifesto.tsx`, `privacy.tsx` — replace term references
+- `src/lib/email-templates/signup.tsx` — copy update
+- `src/routes/index.tsx` — landing (covered in Part 2)
 
-### 2. Settings & profile completeness
-- `/settings` — profile fields (name, bio, location, website), avatar upload to `avatars` bucket (per-user RLS folder)
-- `/settings/account` — email, password change, delete account
-- `/settings/notifications` — toggles (no delivery yet, just preferences)
-- Follow / unfollow + follower/following counts on profile pages
+Add 2 lightweight redirect routes so old links don't 404:
+- `src/routes/_app/sabhas.index.tsx` (kept as redirect to `/communities`)
+- `src/routes/_app/vaak.$id.tsx` (kept as redirect to `/post/$id`)
 
-### 3. Vaak (post) depth
-- Reply composer prefilled with `reply_to`, threaded replies render as a tree
-- Optimistic like / repost
-- Delete own Vaak with toast + soft-delete
-- Character counter + rate-limit handling
-- Share sheet with deep link
+## Part 2 — Landing Page Rebuild (`src/routes/index.tsx`)
 
-### 4. Sabhas (communities) depth
-- Member count + Join / Leave button
-- Member-gated composer on Sabha page
-- Sabha rules / about tab
-- Sabha discovery: trending + "for you" empty state
-- Create Sabha flow (`/sabhas/new`) with slug check
+Reposition from generic social app → **India's social internet for conversations, communities, and startups**. Keep current dark/serif aesthetic; expand sections.
 
-### 5. Search & discovery
-- `/search` — unified search across Vaaks, Sabhas, profiles (Postgres FTS)
-- `/explore` — trending Vaaks + suggested Sabhas + suggested people
+### New section structure
+1. **Hero** — Tagline: "The Voice of Bharat." Sub: "India's social platform for meaningful conversations, communities, and startups." Primary CTA: Join the conversation. Secondary: Read the manifesto.
+2. **Problem strip** — 3 short lines: foreign-built feeds, toxic engagement loops, no home for Indian languages or Indian startups.
+3. **What you can do** — 3 cards: Post (text-first), Community (Sabhas reframed as topic communities), Feed (chronological + follows, no rage algorithm).
+4. **For Startups — Launch Pad** (new section) — founder profiles, company pages, early-adopter discovery. "Coming soon" badge since Phase 3 isn't built yet.
+5. **Built for Bharat** — Indian language support roadmap (Phase 2 scaffold), AI translation note.
+6. **Principles** — 4 short tiles: Conversations over outrage · Communities over algorithms · Bharat-first · Independent infrastructure.
+7. **Who it's for** — chips: Students · Founders · Developers · Creators · Diaspora.
+8. **Roadmap teaser** — 4 phases (Social Foundation ✓ shipping · Bharat Languages · Launch Pad · Independent Ad Network).
+9. **Final CTA** — Sign up + footer (already exists, keep links).
 
-### 6. Notifications
-- `/notifications` — likes, replies, follows, Sabha activity (in-app only for now)
-- Badge in nav with unread count
+### SEO
+- Title: "vaani — The Voice of Bharat"
+- Meta desc: "India's social platform for meaningful conversations, communities, and startups. Built for Bharat, in Bharat."
+- Single H1 in hero, semantic `<section>` per block.
 
-### 7. Quality pass
-- Empty states + skeleton loaders across feed, profile, Sabha
-- 404 + error boundaries on every route
-- Mobile bottom nav (current viewport is 889px — verify breakpoints)
-- SEO sweep (title, description, og, canonical) on every public route
-- Legal: `/privacy`, `/terms`, `/community-guidelines`
+### Visual approach
+Reuse existing tokens from `src/styles.css` (no new colors). Add subtle section dividers, use serif for section headers matching current hero. Keep mobile-first; current viewport is 889px so test breakpoint there.
 
----
+## Out of scope
+- No DB renames or migrations
+- No new features (Launch Pad stays "coming soon" card; not building company tables this turn)
+- No translation/i18n wiring
+- Email template visual redesign — copy-only updates
 
-## Phase 2 — Bharat Language Layer (scaffold now, ship later)
-
-- Language preference in settings (English / Hindi / Bengali / Tamil / Telugu / Marathi / Gujarati / Kannada / Malayalam / Punjabi)
-- "Translate this Vaak" button (wired to Lovable AI Gateway → google/gemini-2.5-flash for now; swap to IndicTrans2 later)
-- Compose-time language tag on Vaaks
-- UI string i18n scaffolding (no full translation yet)
-
-## Phase 3 — Startup Commerce Layer (scaffold)
-
-- `/launchpad` — directory of company profiles
-- `/launchpad/$slug` — company profile (logo, tagline, founders, links, "follow company")
-- `/launchpad/new` — claim/create company
-- Founder verification badge (manual review flag in DB)
-
-## Phase 4 — Monetization (later, NOT in this build)
-
-Vaani Blue subscriptions, sponsored Vaaks, Sabha sponsorships, ad network, market research campaigns, API licensing — deferred.
-
----
-
-## Explicitly out of scope for this round
-
-- AI moderation pipeline / civic quality score (CQS) ranking model
-- Recommendation engine beyond simple recency + follows
-- Desh / Vishwa tabs
-- Full Indic translation (only the button + AI gateway fallback)
-- Payments, ads, subscriptions
-
----
-
-## Suggested build order
-
-1. Public landing + about + legal pages (SEO foundation)
-2. Settings + avatar + follow/unfollow
-3. Vaak thread depth + optimistic states
-4. Sabhas join/leave + member-gated compose + create flow
-5. Notifications + search + explore
-6. Empty states, skeletons, 404s, mobile nav polish
-7. Phase 2 language scaffolding
-8. Phase 3 Launch Pad scaffolding
-
-## Technical notes
-
-- New tables likely needed: `follows`, `notifications`, `sabha_members`, `companies`, `company_members`, `vaak_likes`, `vaak_reposts` (if not present)
-- All writes via `createServerFn` with `requireSupabaseAuth`
-- Storage: `avatars` (exists, public), add `company-logos` (public)
-- Realtime: enable on `notifications` and `vaak_likes` for live counts
-- Translate button uses Lovable AI Gateway (`google/gemini-2.5-flash`) — no extra API key
-
-Pick a starting point and I'll begin implementing.
+## Open question (won't block — defaults shown above)
+If you'd prefer different English words (e.g. Vaak→**Voice**, Sabha→**Circle**, Sansaar→**Home**), tell me before approving and I'll swap them in.
