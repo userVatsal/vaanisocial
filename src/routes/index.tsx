@@ -322,8 +322,9 @@ function Landing() {
             <Link to="/terms" className="hover:text-t1">Terms</Link>
             <Link to="/login" className="hover:text-t1">Sign in</Link>
           </div>
-          <div className="mt-4 text-center">
-            © vaani · Vats Ventures / Vaani Social Pvt. Ltd. · Made for Bharat
+          <div className="mt-8 flex flex-col items-center gap-3 text-center">
+            <img src={vaaniLogo} alt="vaani" className="h-12 w-12 rounded-full" />
+            <div>© vaani · Made for Bharat</div>
           </div>
         </footer>
       </main>
