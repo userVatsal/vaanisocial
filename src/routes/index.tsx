@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useSession } from "@/hooks/use-session";
+import vaaniLogo from "@/assets/vaani-logo.png";
 import {
   ArrowRight,
   MessageSquare,
@@ -60,7 +61,7 @@ function Landing() {
       {/* HEADER */}
       <header className="border-b border-g2 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="font-serif text-3xl italic text-t1">
+          <Link to="/" className="font-serif text-3xl text-t1">
             vaani
           </Link>
           <nav className="hidden items-center gap-8 md:flex">
@@ -321,8 +322,9 @@ function Landing() {
             <Link to="/terms" className="hover:text-t1">Terms</Link>
             <Link to="/login" className="hover:text-t1">Sign in</Link>
           </div>
-          <div className="mt-4 text-center">
-            © vaani · Vats Ventures / Vaani Social Pvt. Ltd. · Made for Bharat
+          <div className="mt-8 flex flex-col items-center gap-3 text-center">
+            <img src={vaaniLogo} alt="vaani" className="h-12 w-12 rounded-full" />
+            <div>© vaani · Made for Bharat</div>
           </div>
         </footer>
       </main>
