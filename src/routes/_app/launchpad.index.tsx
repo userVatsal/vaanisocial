@@ -89,12 +89,12 @@ function LaunchPadList() {
           <p className="mt-2 text-sm text-t2">Be the first to launch on vaani.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-g2">
+        <ul className="stagger-children divide-y divide-g2">
           {companies.map((c) => {
             const count = (c.upvotes as any)?.[0]?.count ?? 0;
             const upvoted = myUpvotes?.has(c.id);
             return (
-              <li key={c.id} className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5">
+              <li key={c.id} className="flex items-start gap-3 px-4 py-4 transition-all duration-200 hover:bg-g1/40 md:px-5">
                 <Link to="/launchpad/$slug" params={{ slug: c.slug }} className="shrink-0">
                   {c.logo_url ? (
                     <img src={c.logo_url} alt={c.name} className="h-12 w-12 rounded-2xl object-cover" />
