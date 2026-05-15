@@ -117,6 +117,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     label={item.label}
                     icon={item.icon}
                     active={isActive(item.to)}
+                    badge={item.to === "/notifications" ? unread : undefined}
                   />
                 );
               })}
@@ -174,6 +175,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {nav.map((item) => {
             const to = item.to === "/profile" ? profileTo : item.to;
             const active = isActive(item.to);
+            const showBadge = item.to === "/notifications" && unread && unread > 0;
             return (
               <Link
                 key={item.label}
@@ -182,7 +184,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   active ? "text-pu" : "text-t2"
                 }`}
               >
-                <item.icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+                <span className="relative">
+                  <item.icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+                  {showBadge ? (
+                    <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  ) : null}
+                </span>
                 {item.label}
               </Link>
             );
