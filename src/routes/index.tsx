@@ -94,8 +94,8 @@ function Landing() {
             <em className="italic">finally at home.</em>
           </h1>
           <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
-            A social platform built for 1.4 billion Indians and the global diaspora.
-            22 languages. AI-first. Culturally rooted.
+            Built for Bharat &mdash; in Bharat. Text-first, community-led, and
+            quietly designed for the next generation of Indian voices online.
           </p>
           <div
             id="download"
