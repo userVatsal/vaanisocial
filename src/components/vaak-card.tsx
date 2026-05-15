@@ -1,0 +1,225 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Heart, MessageCircle, Repeat2, Trash2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { formatDistanceToNowStrict } from "date-fns";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { Avatar } from "./avatar";
+import { ComposerDialog } from "./composer-dialog";
+
+export type FeedVaak = {
+  id: string;
+  content: string;
+  created_at: string;
+  user_id: string;
+  reply_to: string | null;
+  sabha_id: string | null;
+  author: { username: string; name: string; avatar_url: string | null } | null;
+  sabha: { slug: string; name: string } | null;
+  likes: number;
+  replies: number;
+  reposts: number;
+  liked: boolean;
+  reposted: boolean;
+  reposted_by?: { username: string; name: string } | null;
+};
+
+function timeAgo(iso: string) {
+  try {
+    return formatDistanceToNowStrict(new Date(iso))
+      .replace(" seconds", "s").replace(" second", "s")
+      .replace(" minutes", "m").replace(" minute", "m")
+      .replace(" hours", "h").replace(" hour", "h")
+      .replace(" days", "d").replace(" day", "d")
+      .replace(" months", "mo").replace(" month", "mo")
+      .replace(" years", "y").replace(" year", "y");
+  } catch { return ""; }
+}
+
+export function VaakCard({
+  vaak,
+  invalidateKeys = [["feed"]],
+  showThread,
+}: {
+  vaak: FeedVaak;
+  invalidateKeys?: (string | undefined)[][];
+  showThread?: boolean;
+}) {
+  const { user } = useSession();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [replyOpen, setReplyOpen] = useState(false);
+
+  const invalidate = () => {
+    invalidateKeys.forEach((k) => qc.invalidateQueries({ queryKey: k }));
+  };
+
+  const like = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to like");
+      if (vaak.liked) {
+        await supabase.from("likes").delete()
+          .eq("user_id", user.id).eq("post_id", vaak.id);
+      } else {
+        await supabase.from("likes").insert({ user_id: user.id, post_id: vaak.id });
+      }
+    },
+    onSuccess: invalidate,
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const repost = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to repost");
+      if (vaak.reposted) {
+        await supabase.from("reposts").delete()
+          .eq("user_id", user.id).eq("post_id", vaak.id);
+      } else {
+        await supabase.from("reposts").insert({ user_id: user.id, post_id: vaak.id });
+      }
+    },
+    onSuccess: invalidate,
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("posts").delete().eq("id", vaak.id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Vaak deleted"); invalidate(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const goThread = () => navigate({ to: "/vaak/$id", params: { id: vaak.id } });
+
+  return (
+    <article
+      className="group cursor-pointer border-b border-g2 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5"
+      onClick={goThread}
+    >
+      {vaak.reposted_by && (
+        <div className="mb-2 flex items-center gap-2 pl-12 text-xs text-t2">
+          <Repeat2 className="h-3.5 w-3.5" />
+          <span>@{vaak.reposted_by.username} reposted</span>
+        </div>
+      )}
+      <div className="flex gap-3">
+        {vaak.author && (
+          <Link
+            to="/profile/$username"
+            params={{ username: vaak.author.username }}
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0"
+          >
+            <Avatar
+              src={vaak.author.avatar_url}
+              username={vaak.author.username}
+              name={vaak.author.name}
+              size={44}
+            />
+          </Link>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-sm">
+            {vaak.author && (
+              <Link
+                to="/profile/$username"
+                params={{ username: vaak.author.username }}
+                onClick={(e) => e.stopPropagation()}
+                className="truncate font-medium text-t1 hover:underline"
+              >
+                {vaak.author.name}
+              </Link>
+            )}
+            <span className="truncate text-t2">@{vaak.author?.username}</span>
+            <span className="text-t3">·</span>
+            <span className="shrink-0 text-t2">{timeAgo(vaak.created_at)}</span>
+            {vaak.sabha && (
+              <>
+                <span className="text-t3">·</span>
+                <Link
+                  to="/sabhas/$slug"
+                  params={{ slug: vaak.sabha.slug }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="truncate text-pu hover:underline"
+                >
+                  {vaak.sabha.name}
+                </Link>
+              </>
+            )}
+            {user?.id === vaak.user_id && (
+              <button
+                onClick={(e) => { e.stopPropagation(); if (confirm("Delete this vaak?")) remove.mutate(); }}
+                className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
+                title="Delete"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <p className="mt-1 whitespace-pre-wrap break-words text-[15.5px] leading-snug text-t1">
+            {vaak.content}
+          </p>
+          <div className="mt-3 flex items-center gap-1 text-t2">
+            <ActionButton
+              icon={MessageCircle}
+              count={vaak.replies}
+              onClick={(e) => { e.stopPropagation(); setReplyOpen(true); }}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
+            <ActionButton
+              icon={Repeat2}
+              count={vaak.reposts}
+              active={vaak.reposted}
+              activeClass="text-orange"
+              onClick={(e) => { e.stopPropagation(); repost.mutate(); }}
+              hoverClass="hover:bg-orange/10 hover:text-orange"
+            />
+            <ActionButton
+              icon={Heart}
+              count={vaak.likes}
+              active={vaak.liked}
+              activeClass="text-pu fill-pu"
+              filled={vaak.liked}
+              onClick={(e) => { e.stopPropagation(); like.mutate(); }}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
+          </div>
+          {showThread && <span className="sr-only">Open thread</span>}
+        </div>
+      </div>
+      <ComposerDialog open={replyOpen} onOpenChange={setReplyOpen} replyTo={vaak.id} />
+    </article>
+  );
+}
+
+function ActionButton({
+  icon: Icon,
+  count,
+  onClick,
+  active,
+  activeClass = "",
+  filled,
+  hoverClass = "",
+}: {
+  icon: typeof Heart;
+  count: number;
+  onClick: (e: React.MouseEvent) => void;
+  active?: boolean;
+  activeClass?: string;
+  filled?: boolean;
+  hoverClass?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs transition-colors ${hoverClass} ${active ? activeClass : ""}`}
+    >
+      <Icon className="h-4 w-4" fill={filled ? "currentColor" : "none"} />
+      <span className="tabular-nums">{count > 0 ? count : ""}</span>
+    </button>
+  );
+}
