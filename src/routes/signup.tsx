@@ -13,7 +13,16 @@ const schema = z.object({
 });
 
 export const Route = createFileRoute("/signup")({
-  head: () => ({ meta: [{ title: "Join vaani" }] }),
+  head: () => ({
+    meta: [
+      { title: "Join vaani — The Voice of Bharat" },
+      { name: "description", content: "Create your vaani account and join Bharat's text-first, community-led social platform for thoughtful conversation." },
+      { property: "og:title", content: "Join vaani — The Voice of Bharat" },
+      { property: "og:description", content: "Create your vaani account and join the conversation in Bharat." },
+      { property: "og:url", content: "https://vaani.life/signup" },
+    ],
+    links: [{ rel: "canonical", href: "https://vaani.life/signup" }],
+  }),
   component: Signup,
 });
 

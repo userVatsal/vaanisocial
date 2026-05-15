@@ -71,23 +71,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "vaani - The Voice of Bharat" },
+      { title: "vaani — The Voice of Bharat" },
       {
         name: "description",
         content:
-          "vaani is the social internet for Bharat. Meaningful conversations, communities, and the next generation of Indian voices online.",
+          "vaani is an Indian social platform — text-first, community-led, built from scratch for Bharat and the global Indian diaspora.",
       },
-      { property: "og:title", content: "vaani - The Voice of Bharat" },
+      { property: "og:site_name", content: "vaani" },
+      { property: "og:title", content: "vaani — The Voice of Bharat" },
       {
         property: "og:description",
-        content: "Meaningful conversations and communities for Bharat.",
+        content:
+          "An Indian social platform for meaningful conversations, communities and creators across Bharat and the diaspora.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "vaani - The Voice of Bharat" },
-      { name: "description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
-      { property: "og:description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
-      { name: "twitter:description", content: "Vaani is an Indian social platform - think Twitter built from scratch for Indians and the global diaspora. It combines social civil and commerce in 1 product." },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "vaani — The Voice of Bharat" },
+      {
+        name: "twitter:description",
+        content:
+          "An Indian social platform for meaningful conversations, communities and creators across Bharat and the diaspora.",
+      },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
     ],
@@ -98,6 +102,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "vaani",
+              url: "https://vaani.life",
+              logo: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp",
+              description: "An Indian social platform — text-first, community-led, built for Bharat.",
+            },
+            {
+              "@type": "WebSite",
+              name: "vaani",
+              url: "https://vaani.life",
+            },
+          ],
+        }),
       },
     ],
   }),

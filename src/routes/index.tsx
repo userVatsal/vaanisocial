@@ -30,7 +30,9 @@ export const Route = createFileRoute("/")({
         content:
           "A social platform built for 1.4 billion Indians and the global diaspora. 22 languages. AI-first. Culturally rooted.",
       },
+      { property: "og:url", content: "https://vaani.life/" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/" }],
   }),
   component: Landing,
 });

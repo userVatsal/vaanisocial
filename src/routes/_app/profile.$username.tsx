@@ -12,7 +12,26 @@ import { VaakCard } from "@/components/vaak-card";
 import { FollowButton } from "@/components/follow-button";
 
 export const Route = createFileRoute("/_app/profile/$username")({
-  head: ({ params }) => ({ meta: [{ title: `@${params.username} — vaani` }] }),
+  head: ({ params }) => ({
+    meta: [
+      { title: `@${params.username} — vaani` },
+      { name: "description", content: `Follow @${params.username} on vaani — posts, replies and conversations from the Bharat-first social platform.` },
+      { property: "og:title", content: `@${params.username} on vaani` },
+      { property: "og:description", content: `Posts, replies and conversations from @${params.username} on vaani.` },
+      { property: "og:url", content: `https://vaani.life/profile/${params.username}` },
+      { property: "og:type", content: "profile" },
+    ],
+    links: [{ rel: "canonical", href: `https://vaani.life/profile/${params.username}` }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url: `https://vaani.life/profile/${params.username}`,
+        mainEntity: { "@type": "Person", alternateName: `@${params.username}` },
+      }),
+    }],
+  }),
   component: Profile,
 });
 

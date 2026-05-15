@@ -5,8 +5,12 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service — vaani" },
-      { name: "description", content: "The terms that govern your use of vaani." },
+      { name: "description", content: "The terms that govern your use of vaani — eligibility, account responsibilities, content ownership and acceptable use." },
+      { property: "og:title", content: "Terms of Service — vaani" },
+      { property: "og:description", content: "The terms that govern your use of vaani — your account, your content, and acceptable use of the platform." },
+      { property: "og:url", content: "https://vaani.life/terms" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/terms" }],
   }),
   component: () => (
     <MarketingPage title="Terms of Service">

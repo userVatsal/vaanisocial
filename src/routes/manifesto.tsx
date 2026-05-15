@@ -5,10 +5,23 @@ export const Route = createFileRoute("/manifesto")({
   head: () => ({
     meta: [
       { title: "Manifesto — vaani" },
-      { name: "description", content: "The Bharat-first principles guiding what we build at vaani." },
+      { name: "description", content: "The Bharat-first principles guiding what we build at vaani — words over noise, small over loud, slow over rushed." },
       { property: "og:title", content: "The vaani Manifesto" },
       { property: "og:description", content: "Bharat-first principles for a calmer, more thoughtful social internet." },
+      { property: "og:url", content: "https://vaani.life/manifesto" },
+      { property: "og:type", content: "article" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/manifesto" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: "The vaani Manifesto",
+        url: "https://vaani.life/manifesto",
+        author: { "@type": "Organization", name: "vaani" },
+      }),
+    }],
   }),
   component: () => (
     <MarketingPage title="The vaani manifesto.">
