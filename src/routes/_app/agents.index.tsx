@@ -84,7 +84,7 @@ function AgentsPage() {
         {!discover || discover.length === 0 ? (
           <p className="py-6 text-sm text-t2">No public agents yet.</p>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="stagger-children mt-3 space-y-2">
             {discover.map((a) => <AgentRow key={a.id} a={a} />)}
           </ul>
         )}
