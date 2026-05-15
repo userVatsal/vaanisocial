@@ -123,6 +123,8 @@ export type Database = {
       }
       companies: {
         Row: {
+          category: string | null
+          city: string | null
           created_at: string
           creator_id: string
           description: string | null
@@ -131,11 +133,14 @@ export type Database = {
           logo_url: string | null
           name: string
           slug: string
+          stage: string | null
           tagline: string | null
           updated_at: string
           website: string | null
         }
         Insert: {
+          category?: string | null
+          city?: string | null
           created_at?: string
           creator_id: string
           description?: string | null
@@ -144,11 +149,14 @@ export type Database = {
           logo_url?: string | null
           name: string
           slug: string
+          stage?: string | null
           tagline?: string | null
           updated_at?: string
           website?: string | null
         }
         Update: {
+          category?: string | null
+          city?: string | null
           created_at?: string
           creator_id?: string
           description?: string | null
@@ -157,6 +165,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           slug?: string
+          stage?: string | null
           tagline?: string | null
           updated_at?: string
           website?: string | null
