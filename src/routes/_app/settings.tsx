@@ -56,8 +56,8 @@ function SettingsPage() {
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
-        <h1 className="font-serif text-2xl">Settings</h1>
-        <p className="text-xs text-t2">{user?.email}</p>
+        <h1 className="font-serif text-xl md:text-2xl">Settings</h1>
+        <p className="truncate text-xs text-t2">{user?.email}</p>
       </header>
 
       <div className="space-y-4 px-4 py-5 md:px-5">

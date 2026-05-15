@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,7 @@ const nav = [
   { to: "/pricing", label: "Pricing", icon: Sparkles },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
+
 
 function useMyProfile() {
   const { user } = useSession();
@@ -90,6 +91,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { data: unread } = useUnreadCount();
   const navigate = useNavigate();
   const [composerOpen, setComposerOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -174,44 +176,151 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </aside>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-g2 bg-white/95 backdrop-blur md:hidden">
-        <div className="mx-auto flex max-w-[640px] items-center justify-around px-2 py-2">
-          {nav.map((item) => {
-            const to = item.to === "/profile" ? profileTo : item.to;
-            const active = isActive(item.to);
-            const showBadge = item.to === "/notifications" && unread && unread > 0;
-            return (
-              <Link
-                key={item.label}
-                to={to}
-                className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] ${
-                  active ? "text-pu" : "text-t2"
-                }`}
-              >
-                <span className="relative">
-                  <item.icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
-                  {showBadge ? (
-                    <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
-                      {unread > 9 ? "9+" : unread}
-                    </span>
-                  ) : null}
-                </span>
-                {item.label}
-              </Link>
-            );
-          })}
+      {/* Mobile bottom nav — 4 primary tabs + center compose button */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-g2 bg-white/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <div className="mx-auto flex max-w-[640px] items-stretch justify-around px-2 py-1.5">
+          <BottomTab item={nav[0]} active={isActive("/home")} unread={unread} profileTo={profileTo} />
+          <BottomTab item={nav[1]} active={isActive("/search")} unread={unread} profileTo={profileTo} />
+
+          {/* Center compose */}
           <button
             onClick={() => setComposerOpen(true)}
-            className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] text-pu"
+            className="-mt-5 inline-flex h-14 w-14 shrink-0 items-center justify-center self-center rounded-2xl bg-pu text-white shadow-pop transition-transform active:scale-95"
+            aria-label="Create post"
           >
-            <PenSquare className="h-5 w-5" />
-            Post
+            <PenSquare className="h-6 w-6" />
+          </button>
+
+          <BottomTab item={nav[5]} active={isActive("/notifications")} unread={unread} profileTo={profileTo} />
+
+          <button
+            onClick={() => setMoreOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] text-t2 transition-colors"
+            aria-label="More"
+          >
+            <Menu className="h-6 w-6" strokeWidth={1.75} />
+            <span className="leading-tight">More</span>
           </button>
         </div>
       </nav>
 
+      {/* Mobile "More" drawer — covers the rest of the nav */}
+      {moreOpen && (
+        <div
+          className="fixed inset-0 z-40 md:hidden"
+          onClick={() => setMoreOpen(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="absolute inset-0 animate-[vaaniFadeIn_0.2s_ease-out] bg-black/40" />
+          <div
+            className="absolute inset-x-0 bottom-0 max-h-[85vh] animate-[vaaniFadeUp_0.25s_cubic-bezier(0.22,1,0.36,1)] overflow-y-auto rounded-t-3xl bg-white p-4 shadow-pop"
+            style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-g2" />
+            <div className="mb-2 flex items-center justify-between px-2">
+              <h2 className="font-serif text-xl text-t1">Menu</h2>
+              <button
+                onClick={() => setMoreOpen(false)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-t2 hover:bg-g1"
+                aria-label="Close menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {me && (
+              <Link
+                to={profileTo}
+                onClick={() => setMoreOpen(false)}
+                className="mb-2 flex items-center gap-3 rounded-2xl border border-g2 bg-white p-3"
+              >
+                <Avatar src={me.avatar_url} username={me.username} name={me.name} size={40} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-t1">{me.name}</div>
+                  <div className="truncate text-xs text-t2">@{me.username}</div>
+                </div>
+              </Link>
+            )}
+
+            <ul className="stagger-children space-y-1">
+              {nav.map((item) => {
+                const to = item.to === "/profile" ? profileTo : item.to;
+                const active = isActive(item.to);
+                const Icon = item.icon;
+                return (
+                  <li key={item.label}>
+                    <Link
+                      to={to}
+                      onClick={() => setMoreOpen(false)}
+                      className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] ${
+                        active ? "bg-g1 text-pu font-medium" : "text-t1 hover:bg-g1"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+                      <span>{item.label}</span>
+                      {item.to === "/notifications" && unread && unread > 0 ? (
+                        <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-pu px-1.5 text-[11px] font-medium text-white">
+                          {unread > 9 ? "9+" : unread}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li>
+                <button
+                  onClick={() => { setMoreOpen(false); handleLogout(); }}
+                  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-[15px] text-t1 hover:bg-g1"
+                >
+                  <LogOut className="h-5 w-5" />
+                  Sign out
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
+
       <ComposerDialog open={composerOpen} onOpenChange={setComposerOpen} />
     </div>
+  );
+}
+
+function BottomTab({
+  item,
+  active,
+  unread,
+  profileTo,
+}: {
+  item: { to: string; label: string; icon: typeof Home };
+  active: boolean;
+  unread?: number;
+  profileTo: string;
+}) {
+  const to = item.to === "/profile" ? profileTo : item.to;
+  const showBadge = item.to === "/notifications" && unread && unread > 0;
+  const Icon = item.icon;
+  return (
+    <Link
+      to={to}
+      className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] transition-colors ${
+        active ? "text-pu" : "text-t2"
+      }`}
+    >
+      <span className="relative">
+        <Icon className={`h-6 w-6 transition-transform ${active ? "scale-110" : ""}`} strokeWidth={active ? 2.25 : 1.75} />
+        {showBadge ? (
+          <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
+            {unread! > 9 ? "9+" : unread}
+          </span>
+        ) : null}
+      </span>
+      <span className="leading-tight">{item.label}</span>
+    </Link>
   );
 }
