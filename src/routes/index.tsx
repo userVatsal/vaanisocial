@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/hooks/use-session";
 import vaaniLogo from "@/assets/vaani-logo.png";
 import {
@@ -13,7 +13,15 @@ import {
   Apple,
   Smartphone,
   Check,
+  BadgeCheck,
+  Bot,
 } from "lucide-react";
+
+const FLOATING_LANGS = [
+  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
+  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
+  "संस्कृत", "वाणी", "Bharat", "भारत",
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
