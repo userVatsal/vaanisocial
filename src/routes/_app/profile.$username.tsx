@@ -169,8 +169,12 @@ function ProfileHeader({
             </span>
           </div>
           <div className="mt-3 flex gap-5 text-sm">
-            <span><b className="text-t1">{counts?.following ?? 0}</b> <span className="text-t2">Following</span></span>
-            <span><b className="text-t1">{counts?.followers ?? 0}</b> <span className="text-t2">Followers</span></span>
+            <a href={`/profile/${profile.username}/following`} className="hover:underline">
+              <b className="text-t1">{counts?.following ?? 0}</b> <span className="text-t2">Following</span>
+            </a>
+            <a href={`/profile/${profile.username}/followers`} className="hover:underline">
+              <b className="text-t1">{counts?.followers ?? 0}</b> <span className="text-t2">Followers</span>
+            </a>
           </div>
         </div>
       )}
