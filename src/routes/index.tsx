@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useSession } from "@/hooks/use-session";
+import vaaniLogo from "@/assets/vaani-logo.png";
 import {
   ArrowRight,
   MessageSquare,
