@@ -65,7 +65,7 @@ function NotificationsPage() {
           <p className="mt-2 text-sm text-t2">When people follow you or react to your posts, you'll see it here.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-g2">
+        <ul className="stagger-children divide-y divide-g2">
           {notifs.map((n) => <NotifRow key={n.id} n={n} />)}
         </ul>
       )}
