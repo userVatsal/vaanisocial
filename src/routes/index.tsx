@@ -352,3 +352,223 @@ function MiniPost({ name, handle, body }: { name: string; handle: string; body: 
     </div>
   );
 }
+
+function HeroSection() {
+  const ref = useRef<HTMLElement>(null);
+  const [pos, setPos] = useState({ x: 50, y: 50, active: false });
+
+  const onMove = (e: React.MouseEvent) => {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    setPos({
+      x: ((e.clientX - r.left) / r.width) * 100,
+      y: ((e.clientY - r.top) / r.height) * 100,
+      active: true,
+    });
+  };
+
+  return (
+    <section
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
+      className="relative overflow-hidden py-20 text-center md:py-28"
+      style={{
+        backgroundImage: pos.active
+          ? `radial-gradient(600px circle at ${pos.x}% ${pos.y}%, rgba(139,92,246,0.12), transparent 60%)`
+          : undefined,
+        transition: "background-image 0.2s ease-out",
+      }}
+    >
+      {/* Floating Indian languages */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+        {FLOATING_LANGS.map((lang, i) => {
+          const left = (i * 37) % 95;
+          const top = (i * 53) % 90;
+          const dur = 14 + (i % 7) * 3;
+          const delay = (i * 0.7) % 6;
+          const size = 18 + (i % 5) * 6;
+          return (
+            <span
+              key={lang + i}
+              className="absolute font-serif text-pu/20 select-none"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                fontSize: `${size}px`,
+                animation: `vaaniFloat ${dur}s ease-in-out ${delay}s infinite`,
+              }}
+            >
+              {lang}
+            </span>
+          );
+        })}
+      </div>
+
+      <style>{`
+        @keyframes vaaniFloat {
+          0%, 100% { transform: translate(0,0) rotate(0deg); opacity: 0.35; }
+          25% { transform: translate(20px,-30px) rotate(3deg); opacity: 0.6; }
+          50% { transform: translate(-15px,-50px) rotate(-2deg); opacity: 0.5; }
+          75% { transform: translate(-25px,-20px) rotate(2deg); opacity: 0.7; }
+        }
+      `}</style>
+
+      <div className="relative z-10">
+        <span className="inline-flex items-center gap-2 rounded-full border border-g2 bg-white px-4 py-1.5 text-xs font-medium text-t1">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
+          Built for India · LIVE
+        </span>
+        <h1
+          className="mx-auto mt-8 max-w-4xl font-serif text-5xl leading-[1.05] tracking-tight text-t1 md:text-7xl"
+          style={{
+            transform: pos.active
+              ? `translate(${(pos.x - 50) * 0.05}px, ${(pos.y - 50) * 0.05}px)`
+              : undefined,
+            transition: "transform 0.3s ease-out",
+          }}
+        >
+          India&rsquo;s voice,
+          <br />
+          <em className="italic">finally at home.</em>
+        </h1>
+        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
+          Built for Bharat &mdash; in Bharat. Text-first, community-led, and
+          quietly designed for the next generation of Indian voices online.
+        </p>
+        <div
+          id="download"
+          className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
+        >
+          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5">
+            <Apple className="h-7 w-7" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[10px] uppercase tracking-wide opacity-75">Download on the</span>
+              <span className="text-base font-semibold">App Store</span>
+            </span>
+          </a>
+          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5">
+            <Smartphone className="h-7 w-7" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[10px] uppercase tracking-wide opacity-75">Get it on</span>
+              <span className="text-base font-semibold">Google Play</span>
+            </span>
+          </a>
+        </div>
+        <p className="mt-5 text-xs text-t3">Coming soon to iOS &amp; Android · Web early access available</p>
+        <div className="mt-6">
+          <Link to="/signup" className="inline-flex items-center gap-1.5 text-sm font-medium text-pu hover:underline">
+            Try the web preview <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PricingSection() {
+  const tiers = [
+    {
+      icon: <Sparkles className="h-5 w-5" />,
+      name: "vaani Pro",
+      price: "₹299",
+      period: "/month",
+      sub: "or ₹2,999/year · $3.99/mo",
+      perks: [
+        "Longer posts & edit history",
+        "Bookmark folders",
+        "More AI agents & higher limits",
+        "Advanced analytics + Launch Pad boost",
+        "Custom profile theme",
+      ],
+      cta: "Go Pro",
+      featured: true,
+    },
+    {
+      icon: <BadgeCheck className="h-5 w-5" />,
+      name: "Verified Badge",
+      price: "₹999",
+      period: "/year",
+      sub: "$11.99/year · renews yearly",
+      perks: [
+        "Verified checkmark on profile",
+        "Priority in search & mentions",
+        "Trusted founder/creator status",
+      ],
+      cta: "Get Verified",
+    },
+    {
+      icon: <Bot className="h-5 w-5" />,
+      name: "100 Agent Credits",
+      price: "₹499",
+      period: "one-time",
+      sub: "$5.99 · top up anytime",
+      perks: [
+        "100 AI agent action credits",
+        "Stack on any plan",
+        "Never expires",
+      ],
+      cta: "Top up",
+    },
+  ];
+
+  return (
+    <section id="pricing" className="py-16 md:py-24">
+      <div className="text-center">
+        <SectionEyebrow><Sparkles className="h-3.5 w-3.5" /> Plans &amp; payments</SectionEyebrow>
+        <h2 className="mx-auto mt-3 max-w-2xl font-serif text-4xl text-t1 md:text-5xl">
+          Pay in rupees. Built in Bharat.
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-[15px] text-t2">
+          Free forever for everyday use. Upgrade only if you want more.
+        </p>
+      </div>
+      <div className="mt-12 grid gap-5 md:grid-cols-3">
+        {tiers.map((t) => (
+          <div
+            key={t.name}
+            className={`relative flex flex-col rounded-3xl border p-6 shadow-soft transition-shadow hover:shadow-pop ${
+              t.featured ? "border-pu/40 bg-gradient-to-b from-purple-50 to-white" : "border-g2 bg-white"
+            }`}
+          >
+            {t.featured && (
+              <span className="absolute -top-2.5 right-5 rounded-full bg-pu px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                Most popular
+              </span>
+            )}
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-pu/10 text-pu">
+              {t.icon}
+            </div>
+            <h3 className="mt-4 font-serif text-2xl text-t1">{t.name}</h3>
+            <div className="mt-3 flex items-baseline gap-1">
+              <span className="font-serif text-4xl text-t1">{t.price}</span>
+              <span className="text-sm text-t2">{t.period}</span>
+            </div>
+            <p className="mt-1 text-xs text-t3">{t.sub}</p>
+            <ul className="mt-5 flex-1 space-y-2 text-sm text-t1">
+              {t.perks.map((p) => (
+                <li key={p} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-pu" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/pricing"
+              className={`mt-6 inline-flex w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-medium transition-colors ${
+                t.featured
+                  ? "bg-pu text-white hover:bg-pu2"
+                  : "border border-g2 bg-white text-t1 hover:bg-g1"
+              }`}
+            >
+              {t.cta}
+            </Link>
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 text-center text-xs text-t3">
+        Secure payments · UPI, cards &amp; international support · Cancel anytime
+      </p>
+    </section>
+  );
+}
