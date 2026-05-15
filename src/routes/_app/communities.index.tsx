@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/_app/sabhas/")({
+export const Route = createFileRoute("/_app/communities/")({
   head: () => ({ meta: [{ title: "Sabhas — vaani" }] }),
   component: SabhasList,
 });

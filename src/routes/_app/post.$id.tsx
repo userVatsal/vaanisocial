@@ -7,7 +7,7 @@ import { fetchPost, fetchReplies, hydrateVaaks } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
-export const Route = createFileRoute("/_app/vaak/$id")({
+export const Route = createFileRoute("/_app/post/$id")({
   head: () => ({ meta: [{ title: "Vaak — vaani" }] }),
   component: Thread,
 });

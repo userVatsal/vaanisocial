@@ -8,7 +8,7 @@ import { fetchSabhaFeed } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
-export const Route = createFileRoute("/_app/sabhas/$slug")({
+export const Route = createFileRoute("/_app/communities/$slug")({
   head: ({ params }) => ({ meta: [{ title: `${params.slug} — vaani` }] }),
   component: SabhaPage,
 });
