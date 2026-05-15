@@ -77,8 +77,8 @@ function Profile() {
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
-        <h1 className="font-serif text-2xl">{profile.name}</h1>
-        <p className="text-xs text-t2">@{profile.username}</p>
+        <h1 className="truncate font-serif text-xl md:text-2xl">{profile.name}</h1>
+        <p className="truncate text-xs text-t2">@{profile.username}</p>
       </header>
 
       <ProfileHeader profile={profile} isMe={isMe} counts={counts} onUpdated={() => refetch()} />
