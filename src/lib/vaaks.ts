@@ -155,6 +155,19 @@ export async function fetchUserVaaks(userId: string, currentUserId: string | nul
   return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
 }
 
+export async function fetchVaaksByIds(ids: string[], currentUserId: string | null) {
+  if (!ids.length) return [];
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .in("id", ids);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  const rows = ((data as RawPost[]) ?? []).sort(
+    (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
+  );
+  return hydrateVaaks(rows, currentUserId);
+}
+
 export async function fetchSabhaFeed(sabhaId: string, currentUserId: string | null) {
   const { data } = await supabase
     .from("posts")
