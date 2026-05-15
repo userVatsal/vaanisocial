@@ -145,12 +145,12 @@ function UpvoteButton({ companyId, count, upvoted }: { companyId: string; count:
   return (
     <button
       onClick={toggle}
-      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-        upvoted ? "border-pu bg-pu/5 text-pu" : "border-g2 bg-white text-t2 hover:border-pu/40 hover:text-pu"
+      className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
+        upvoted ? "border-pu bg-pu/5 text-pu scale-105" : "border-g2 bg-white text-t2 hover:border-pu/40 hover:text-pu hover:-translate-y-0.5"
       }`}
     >
-      <ArrowUp className="h-4 w-4" strokeWidth={2.25} />
-      {count}
+      <ArrowUp className={`h-4 w-4 transition-transform ${upvoted ? "translate-y-0" : ""}`} strokeWidth={2.25} />
+      <span key={count} className="animate-[vaaniScaleIn_0.3s_ease-out]">{count}</span>
     </button>
   );
 }
