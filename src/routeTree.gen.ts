@@ -13,6 +13,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
@@ -38,6 +39,11 @@ const AppRoute = AppRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppHomeRoute = AppHomeRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppHomeRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppHomeRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_app/home': typeof AppHomeRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/_app/profile/$username': typeof AppProfileUsernameRoute
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
   '/_app/vaak/$id': typeof AppVaakIdRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/home'
+    | '/auth/confirm'
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/home'
+    | '/auth/confirm'
     | '/profile/$username'
     | '/sabhas/$slug'
     | '/vaak/$id'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_app/home'
+    | '/auth/confirm'
     | '/_app/profile/$username'
     | '/_app/sabhas/$slug'
     | '/_app/vaak/$id'
@@ -159,6 +171,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
   ApiPublicAuthEmailHookRoute: typeof ApiPublicAuthEmailHookRoute
 }
 
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/confirm': {
+      id: '/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/home': {
@@ -269,6 +289,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
   ApiPublicAuthEmailHookRoute: ApiPublicAuthEmailHookRoute,
 }
 export const routeTree = rootRouteImport
