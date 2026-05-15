@@ -19,6 +19,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
@@ -33,6 +34,8 @@ import { Route as AppCommunitiesSlugRouteImport } from './routes/_app/communitie
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as AppProfileUsernameFollowingRouteImport } from './routes/_app/profile.$username.following'
+import { Route as AppProfileUsernameFollowersRouteImport } from './routes/_app/profile.$username.followers'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -82,6 +85,11 @@ const AuthConfirmRoute = AuthConfirmRouteImport.update({
   id: '/auth/confirm',
   path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
   id: '/search',
@@ -154,6 +162,18 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppProfileUsernameFollowingRoute =
+  AppProfileUsernameFollowingRouteImport.update({
+    id: '/following',
+    path: '/following',
+    getParentRoute: () => AppProfileUsernameRoute,
+  } as any)
+const AppProfileUsernameFollowersRoute =
+  AppProfileUsernameFollowersRouteImport.update({
+    id: '/followers',
+    path: '/followers',
+    getParentRoute: () => AppProfileUsernameRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -167,15 +187,18 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/post/$id': typeof AppPostIdRoute
-  '/profile/$username': typeof AppProfileUsernameRoute
+  '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
   '/communities/': typeof AppCommunitiesIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/sabhas/': typeof AppSabhasIndexRoute
+  '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
+  '/profile/$username/following': typeof AppProfileUsernameFollowingRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -192,15 +215,18 @@ export interface FileRoutesByTo {
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/post/$id': typeof AppPostIdRoute
-  '/profile/$username': typeof AppProfileUsernameRoute
+  '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
   '/vaak/$id': typeof AppVaakIdRoute
   '/communities': typeof AppCommunitiesIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/sabhas': typeof AppSabhasIndexRoute
+  '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
+  '/profile/$username/following': typeof AppProfileUsernameFollowingRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -219,15 +245,18 @@ export interface FileRoutesById {
   '/_app/home': typeof AppHomeRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/search': typeof AppSearchRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/_app/communities/$slug': typeof AppCommunitiesSlugRoute
   '/_app/post/$id': typeof AppPostIdRoute
-  '/_app/profile/$username': typeof AppProfileUsernameRoute
+  '/_app/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
   '/_app/vaak/$id': typeof AppVaakIdRoute
   '/_app/communities/': typeof AppCommunitiesIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/sabhas/': typeof AppSabhasIndexRoute
+  '/_app/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
+  '/_app/profile/$username/following': typeof AppProfileUsernameFollowingRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -246,6 +275,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/notifications'
     | '/search'
+    | '/settings'
     | '/auth/confirm'
     | '/communities/$slug'
     | '/post/$id'
@@ -255,6 +285,8 @@ export interface FileRouteTypes {
     | '/communities/'
     | '/profile/'
     | '/sabhas/'
+    | '/profile/$username/followers'
+    | '/profile/$username/following'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -271,6 +303,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/notifications'
     | '/search'
+    | '/settings'
     | '/auth/confirm'
     | '/communities/$slug'
     | '/post/$id'
@@ -280,6 +313,8 @@ export interface FileRouteTypes {
     | '/communities'
     | '/profile'
     | '/sabhas'
+    | '/profile/$username/followers'
+    | '/profile/$username/following'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -297,6 +332,7 @@ export interface FileRouteTypes {
     | '/_app/home'
     | '/_app/notifications'
     | '/_app/search'
+    | '/_app/settings'
     | '/auth/confirm'
     | '/_app/communities/$slug'
     | '/_app/post/$id'
@@ -306,6 +342,8 @@ export interface FileRouteTypes {
     | '/_app/communities/'
     | '/_app/profile/'
     | '/_app/sabhas/'
+    | '/_app/profile/$username/followers'
+    | '/_app/profile/$username/following'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -398,6 +436,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/confirm'
       preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/search': {
       id: '/_app/search'
@@ -497,16 +542,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/profile/$username/following': {
+      id: '/_app/profile/$username/following'
+      path: '/following'
+      fullPath: '/profile/$username/following'
+      preLoaderRoute: typeof AppProfileUsernameFollowingRouteImport
+      parentRoute: typeof AppProfileUsernameRoute
+    }
+    '/_app/profile/$username/followers': {
+      id: '/_app/profile/$username/followers'
+      path: '/followers'
+      fullPath: '/profile/$username/followers'
+      preLoaderRoute: typeof AppProfileUsernameFollowersRouteImport
+      parentRoute: typeof AppProfileUsernameRoute
+    }
   }
 }
+
+interface AppProfileUsernameRouteChildren {
+  AppProfileUsernameFollowersRoute: typeof AppProfileUsernameFollowersRoute
+  AppProfileUsernameFollowingRoute: typeof AppProfileUsernameFollowingRoute
+}
+
+const AppProfileUsernameRouteChildren: AppProfileUsernameRouteChildren = {
+  AppProfileUsernameFollowersRoute: AppProfileUsernameFollowersRoute,
+  AppProfileUsernameFollowingRoute: AppProfileUsernameFollowingRoute,
+}
+
+const AppProfileUsernameRouteWithChildren =
+  AppProfileUsernameRoute._addFileChildren(AppProfileUsernameRouteChildren)
 
 interface AppRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppSearchRoute: typeof AppSearchRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppCommunitiesSlugRoute: typeof AppCommunitiesSlugRoute
   AppPostIdRoute: typeof AppPostIdRoute
-  AppProfileUsernameRoute: typeof AppProfileUsernameRoute
+  AppProfileUsernameRoute: typeof AppProfileUsernameRouteWithChildren
   AppSabhasSlugRoute: typeof AppSabhasSlugRoute
   AppVaakIdRoute: typeof AppVaakIdRoute
   AppCommunitiesIndexRoute: typeof AppCommunitiesIndexRoute
@@ -518,9 +591,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppHomeRoute: AppHomeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppSearchRoute: AppSearchRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppCommunitiesSlugRoute: AppCommunitiesSlugRoute,
   AppPostIdRoute: AppPostIdRoute,
-  AppProfileUsernameRoute: AppProfileUsernameRoute,
+  AppProfileUsernameRoute: AppProfileUsernameRouteWithChildren,
   AppSabhasSlugRoute: AppSabhasSlugRoute,
   AppVaakIdRoute: AppVaakIdRoute,
   AppCommunitiesIndexRoute: AppCommunitiesIndexRoute,
