@@ -14,6 +14,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
@@ -47,6 +49,16 @@ const AuthConfirmRoute = AuthConfirmRouteImport.update({
   id: '/auth/confirm',
   path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
@@ -100,6 +112,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppHomeRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/search': typeof AppSearchRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -115,6 +129,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppHomeRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/search': typeof AppSearchRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/profile/$username': typeof AppProfileUsernameRoute
   '/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -132,6 +148,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_app/home': typeof AppHomeRoute
+  '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/search': typeof AppSearchRoute
   '/auth/confirm': typeof AuthConfirmRoute
   '/_app/profile/$username': typeof AppProfileUsernameRoute
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -149,6 +167,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/home'
+    | '/notifications'
+    | '/search'
     | '/auth/confirm'
     | '/profile/$username'
     | '/sabhas/$slug'
@@ -164,6 +184,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/home'
+    | '/notifications'
+    | '/search'
     | '/auth/confirm'
     | '/profile/$username'
     | '/sabhas/$slug'
@@ -180,6 +202,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_app/home'
+    | '/_app/notifications'
+    | '/_app/search'
     | '/auth/confirm'
     | '/_app/profile/$username'
     | '/_app/sabhas/$slug'
@@ -238,6 +262,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/confirm'
       preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/home': {
       id: '/_app/home'
@@ -307,6 +345,8 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppSearchRoute: typeof AppSearchRoute
   AppProfileUsernameRoute: typeof AppProfileUsernameRoute
   AppSabhasSlugRoute: typeof AppSabhasSlugRoute
   AppVaakIdRoute: typeof AppVaakIdRoute
@@ -316,6 +356,8 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppHomeRoute: AppHomeRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppSearchRoute: AppSearchRoute,
   AppProfileUsernameRoute: AppProfileUsernameRoute,
   AppSabhasSlugRoute: AppSabhasSlugRoute,
   AppVaakIdRoute: AppVaakIdRoute,
@@ -338,3 +380,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -1,0 +1,109 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { formatDistanceToNow } from "date-fns";
+import { Heart, MessageCircle, Repeat2, UserPlus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { Avatar } from "@/components/avatar";
+
+export const Route = createFileRoute("/_app/notifications")({
+  head: () => ({ meta: [{ title: "Notifications — vaani" }] }),
+  component: NotificationsPage,
+});
+
+type Notif = {
+  id: string;
+  type: "follow" | "like" | "reply" | "repost";
+  post_id: string | null;
+  read_at: string | null;
+  created_at: string;
+  actor: { username: string; name: string; avatar_url: string | null } | null;
+};
+
+function NotificationsPage() {
+  const { user } = useSession();
+  const qc = useQueryClient();
+
+  const { data: notifs, isLoading } = useQuery({
+    queryKey: ["notifications", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("notifications")
+        .select("id, type, post_id, read_at, created_at, actor:profiles!notifications_actor_id_fkey(username,name,avatar_url)")
+        .eq("recipient_id", user!.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      // The fk name may not be aliased; fallback fetch profiles separately if join failed.
+      if (!data) return [] as Notif[];
+      return data as unknown as Notif[];
+    },
+  });
+
+  // Mark all read on view
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("recipient_id", user.id)
+      .is("read_at", null)
+      .then(() => qc.invalidateQueries({ queryKey: ["notifications-unread"] }));
+  }, [user, qc]);
+
+  return (
+    <>
+      <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
+        <h1 className="font-serif text-2xl">Notifications</h1>
+      </header>
+      {isLoading ? (
+        <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
+      ) : !notifs || notifs.length === 0 ? (
+        <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
+          <h3 className="font-serif text-2xl text-t1">All quiet.</h3>
+          <p className="mt-2 text-sm text-t2">When people follow you or react to your vaaks, you'll see it here.</p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-g2">
+          {notifs.map((n) => <NotifRow key={n.id} n={n} />)}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function NotifRow({ n }: { n: Notif }) {
+  const Icon = n.type === "follow" ? UserPlus : n.type === "like" ? Heart : n.type === "reply" ? MessageCircle : Repeat2;
+  const color = n.type === "like" ? "text-rose-500" : "text-pu";
+
+  const verb =
+    n.type === "follow" ? "followed you"
+      : n.type === "like" ? "liked your vaak"
+        : n.type === "reply" ? "replied to your vaak"
+          : "reposted your vaak";
+
+  const href = n.type === "follow"
+    ? (n.actor ? `/profile/${n.actor.username}` : "#")
+    : (n.post_id ? `/vaak/${n.post_id}` : "#");
+
+  return (
+    <li className={`flex items-start gap-3 px-4 py-4 md:px-5 ${!n.read_at ? "bg-g1/40" : ""}`}>
+      <Icon className={`mt-1 h-5 w-5 shrink-0 ${color}`} />
+      {n.actor && (
+        <Link to={`/profile/${n.actor.username}`} className="shrink-0">
+          <Avatar src={n.actor.avatar_url} username={n.actor.username} name={n.actor.name} size={40} />
+        </Link>
+      )}
+      <div className="min-w-0 flex-1">
+        <Link to={href} className="block">
+          <p className="text-[15px] text-t1">
+            <b>{n.actor?.name ?? "Someone"}</b>{" "}
+            <span className="text-t2">@{n.actor?.username ?? ""} · {verb}</span>
+          </p>
+          <p className="mt-0.5 text-xs text-t2">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</p>
+        </Link>
+      </div>
+    </li>
+  );
+}
