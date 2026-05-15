@@ -416,7 +416,7 @@ function HeroSection() {
             transition: "transform 0.3s ease-out",
           }}
         >
-          India&rsquo;s voice,
+          <RotatingHeadline />
           <br />
           <em className="italic">finally at home.</em>
         </h1>
