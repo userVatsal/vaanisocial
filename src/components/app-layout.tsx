@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,9 @@ import { ComposerDialog } from "./composer-dialog";
 
 const nav = [
   { to: "/home", label: "Sansaar", icon: Home },
+  { to: "/search", label: "Search", icon: Search },
   { to: "/sabhas", label: "Sabhas", icon: Users },
+  { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/profile", label: "Profile", icon: UserIcon },
 ] as const;
 
