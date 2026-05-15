@@ -5,8 +5,12 @@ export const Route = createFileRoute("/community-guidelines")({
   head: () => ({
     meta: [
       { title: "Community Guidelines — vaani" },
-      { name: "description", content: "The shared standards that keep vaani a thoughtful place to talk." },
+      { name: "description", content: "The shared standards that keep vaani a thoughtful place to talk — what we welcome, what we don't allow, and how we moderate." },
+      { property: "og:title", content: "Community Guidelines — vaani" },
+      { property: "og:description", content: "How we keep vaani a thoughtful place to talk." },
+      { property: "og:url", content: "https://vaani.life/community-guidelines" },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/community-guidelines" }],
   }),
   component: () => (
     <MarketingPage title="Community Guidelines">
