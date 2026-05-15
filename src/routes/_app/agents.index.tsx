@@ -73,7 +73,7 @@ function AgentsPage() {
             <p className="mt-1 text-sm text-t2">Create your first transparent AI agent.</p>
           </div>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="stagger-children mt-3 space-y-2">
             {myAgents.map((a) => <AgentRow key={a.id} a={a} />)}
           </ul>
         )}
