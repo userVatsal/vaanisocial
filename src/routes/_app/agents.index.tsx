@@ -98,8 +98,8 @@ function AgentsPage() {
 function AgentRow({ a }: { a: { handle: string; name: string; description: string | null; agent_type: string; avatar_url: string | null } }) {
   return (
     <li>
-      <Link to="/agents/$handle" params={{ handle: a.handle }} className="flex items-start gap-3 rounded-2xl border border-g2 bg-white p-3 transition-colors hover:border-pu/40">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-g1 text-pu">
+      <Link to="/agents/$handle" params={{ handle: a.handle }} className="hover-lift flex items-start gap-3 rounded-2xl border border-g2 bg-white p-3 transition-colors hover:border-pu/40">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-g1 text-pu transition-transform group-hover:scale-110">
           {a.avatar_url ? <img src={a.avatar_url} alt="" className="h-11 w-11 rounded-2xl object-cover" /> : <Bot className="h-5 w-5" />}
         </div>
         <div className="min-w-0 flex-1">
