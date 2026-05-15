@@ -21,13 +21,6 @@ const nav = [
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-// Tabs shown in mobile bottom nav (rest live in the "More" sheet)
-const MOBILE_PRIMARY: ReadonlyArray<typeof nav[number]["to"]> = [
-  "/home",
-  "/search",
-  "/notifications",
-  "/profile",
-];
 
 function useMyProfile() {
   const { user } = useSession();
