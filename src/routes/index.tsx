@@ -93,57 +93,7 @@ function Landing() {
 
       <main className="mx-auto max-w-6xl px-6">
         {/* HERO */}
-        <section className="py-20 text-center md:py-28">
-          <span className="inline-flex items-center gap-2 rounded-full border border-g2 bg-white px-4 py-1.5 text-xs font-medium text-t1">
-            <span className="h-2 w-2 rounded-full bg-green-500" />
-            Built for India · LIVE
-          </span>
-          <h1 className="mx-auto mt-8 max-w-4xl font-serif text-5xl leading-[1.05] tracking-tight text-t1 md:text-7xl">
-            India&rsquo;s voice,
-            <br />
-            <em className="italic">finally at home.</em>
-          </h1>
-          <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
-            Built for Bharat &mdash; in Bharat. Text-first, community-led, and
-            quietly designed for the next generation of Indian voices online.
-          </p>
-          <div
-            id="download"
-            className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
-          >
-            <a
-              href="#"
-              className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5"
-            >
-              <Apple className="h-7 w-7" />
-              <span className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-wide opacity-75">Download on the</span>
-                <span className="text-base font-semibold">App Store</span>
-              </span>
-            </a>
-            <a
-              href="#"
-              className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5"
-            >
-              <Smartphone className="h-7 w-7" />
-              <span className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-wide opacity-75">Get it on</span>
-                <span className="text-base font-semibold">Google Play</span>
-              </span>
-            </a>
-          </div>
-          <p className="mt-5 text-xs text-t3">
-            Coming soon to iOS &amp; Android · Web early access available
-          </p>
-          <div className="mt-6">
-            <Link
-              to="/signup"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-pu hover:underline"
-            >
-              Try the web preview <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </section>
+        <HeroSection />
 
         {/* PHONE MOCKUP STRIP */}
         <section className="pb-16">
