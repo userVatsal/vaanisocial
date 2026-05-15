@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,14 @@ const nav = [
   { to: "/pricing", label: "Pricing", icon: Sparkles },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
+
+// Tabs shown in mobile bottom nav (rest live in the "More" sheet)
+const MOBILE_PRIMARY: ReadonlyArray<typeof nav[number]["to"]> = [
+  "/home",
+  "/search",
+  "/notifications",
+  "/profile",
+];
 
 function useMyProfile() {
   const { user } = useSession();
