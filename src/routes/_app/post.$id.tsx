@@ -8,7 +8,7 @@ import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
 export const Route = createFileRoute("/_app/post/$id")({
-  head: () => ({ meta: [{ title: "Vaak — vaani" }] }),
+  head: () => ({ meta: [{ title: "Post — vaani" }] }),
   component: Thread,
 });
 
