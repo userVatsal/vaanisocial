@@ -64,19 +64,13 @@ function Landing() {
           <Link to="/" className="font-serif text-3xl text-t1">
             vaani
           </Link>
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="#features" className="text-sm font-medium text-t2 hover:text-t1">
-              Features
-            </a>
-            <a href="#community" className="text-sm font-medium text-t2 hover:text-t1">
-              Community
-            </a>
-            <Link to="/manifesto" className="text-sm font-medium text-t2 hover:text-t1">
-              Dharma
-            </Link>
-            <a href="#business" className="text-sm font-medium text-t2 hover:text-t1">
-              For Business
-            </a>
+          <nav className="hidden items-center gap-6 md:flex">
+            <Link to="/about" className="text-sm font-medium text-t2 hover:text-t1">About</Link>
+            <Link to="/manifesto" className="text-sm font-medium text-t2 hover:text-t1">Manifesto</Link>
+            <Link to="/community-guidelines" className="text-sm font-medium text-t2 hover:text-t1">Community</Link>
+            <Link to="/privacy" className="text-sm font-medium text-t2 hover:text-t1">Privacy</Link>
+            <Link to="/terms" className="text-sm font-medium text-t2 hover:text-t1">Terms</Link>
+            <Link to="/login" className="text-sm font-medium text-t2 hover:text-t1">Sign in</Link>
           </nav>
           <a
             href="#download"
