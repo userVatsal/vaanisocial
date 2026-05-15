@@ -98,6 +98,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { data: unread } = useUnreadCount();
   const navigate = useNavigate();
   const [composerOpen, setComposerOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
