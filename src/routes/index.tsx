@@ -103,9 +103,7 @@ function Landing() {
                 <div className="h-[420px] w-[220px] overflow-hidden rounded-[2.25rem] bg-page p-4 text-left">
                   <div className="text-xs font-medium text-t3">vaani · Feed</div>
                   <div className="mt-3 space-y-3">
-                    <MiniPost name="Aanya" handle="aanya" body="Building in Bharat just hits different. The energy in Bangalore right now." />
-                    <MiniPost name="Rohan" handle="rohan_k" body="हिन्दी में लिखना अब normal लगता है। यही तो चाहिए था।" />
-                    <MiniPost name="Devika" handle="devika" body="My Tamil community on vaani feels like home. Not a translation, the real thing." />
+                    <CyclingMiniPosts />
                   </div>
                 </div>
               </div>
@@ -146,34 +144,22 @@ function Landing() {
 
         {/* BHARAT LANGUAGES */}
         <section id="community" className="py-16 md:py-24">
-          <div className="grid gap-12 md:grid-cols-2 md:items-center">
-            <div>
+          <Reveal>
+            <div className="text-center">
               <SectionEyebrow>
                 <Languages className="h-3.5 w-3.5" /> 22 Indian languages
               </SectionEyebrow>
-              <h2 className="mt-3 font-serif text-4xl text-t1 md:text-5xl">
+              <h2 className="mx-auto mt-3 max-w-2xl font-serif text-4xl text-t1 md:text-5xl">
                 Indian languages, treated as first class.
               </h2>
-              <p className="mt-5 text-[15px] leading-relaxed text-t2">
+              <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-t2">
                 Hindi, Tamil, Telugu, Bengali, Marathi, Punjabi, Kannada,
-                Malayalam, Gujarati, Odia, Assamese — not as
-                Google-Translate afterthoughts, but as native citizens of the
-                feed. Translate any post, write in any script, follow voices in
-                any language.
+                Malayalam, Gujarati, Odia, Assamese — not as Google-Translate
+                afterthoughts, but as native citizens of the feed.
               </p>
             </div>
-            <div className="grid grid-cols-3 gap-3 text-center font-serif text-2xl text-t1">
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">हिन्दी</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">தமிழ்</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">తెలుగు</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">বাংলা</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">मराठी</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ಕನ್ನಡ</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ਪੰਜਾਬੀ</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">മലയാളം</span>
-              <span className="rounded-2xl border border-g2 bg-white px-3 py-4">ગુજરાતી</span>
-            </div>
-          </div>
+          </Reveal>
+          <LanguageMarquee />
         </section>
 
         {/* FOR BUSINESS / LAUNCH PAD */}
@@ -428,7 +414,7 @@ function HeroSection() {
             transition: "transform 0.3s ease-out",
           }}
         >
-          India&rsquo;s voice,
+          <RotatingHeadline />
           <br />
           <em className="italic">finally at home.</em>
         </h1>
@@ -570,5 +556,153 @@ function PricingSection() {
         Secure payments · UPI, cards &amp; international support · Cancel anytime
       </p>
     </section>
+  );
+}
+
+const HEADLINE_ROTATIONS = [
+  { text: "India's voice,", lang: "en" },
+  { text: "भारत की आवाज़,", lang: "hi" },
+  { text: "இந்தியாவின் குரல்,", lang: "ta" },
+  { text: "ভারতের কণ্ঠস্বর,", lang: "bn" },
+  { text: "ಭಾರತದ ಧ್ವನಿ,", lang: "kn" },
+  { text: "ભારતનો અવાજ,", lang: "gu" },
+  { text: "భారత స్వరం,", lang: "te" },
+];
+
+function RotatingHeadline() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((p) => (p + 1) % HEADLINE_ROTATIONS.length), 2400);
+    return () => clearInterval(id);
+  }, []);
+  const cur = HEADLINE_ROTATIONS[i];
+  return (
+    <span key={i} lang={cur.lang} className="inline-block animate-[headlineIn_0.6s_ease-out]">
+      {cur.text}
+      <style>{`
+        @keyframes headlineIn {
+          0% { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+          100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+      `}</style>
+    </span>
+  );
+}
+
+const DEMO_POSTS = [
+  { name: "Aanya", handle: "aanya", body: "Building in Bharat just hits different. The energy in Bangalore right now." },
+  { name: "Rohan", handle: "rohan_k", body: "हिन्दी में लिखना अब normal लगता है। यही तो चाहिए था।" },
+  { name: "Devika", handle: "devika", body: "My Tamil community on vaani feels like home. Not a translation, the real thing." },
+  { name: "Kabir", handle: "kabir.s", body: "Founders, designers, journalists — all here. No outrage. Just signal." },
+  { name: "Meera", handle: "meera", body: "ਪੰਜਾਬੀ ਵਿੱਚ ਲਿਖ ਕੇ ਸੁਣਾਇਆ ਜਾਣਾ — finally feels normal." },
+  { name: "Arjun", handle: "arjun.b", body: "Joined for the language support. Stayed for the calm timeline." },
+];
+
+function CyclingMiniPosts() {
+  const [start, setStart] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setStart((p) => (p + 1) % DEMO_POSTS.length), 3200);
+    return () => clearInterval(id);
+  }, []);
+  const visible = [0, 1, 2].map((o) => DEMO_POSTS[(start + o) % DEMO_POSTS.length]);
+  return (
+    <>
+      {visible.map((p, idx) => (
+        <div
+          key={`${start}-${idx}`}
+          className="animate-[postIn_0.5s_ease-out]"
+          style={{ animationDelay: `${idx * 80}ms`, animationFillMode: "both" }}
+        >
+          <MiniPost {...p} />
+        </div>
+      ))}
+      <style>{`
+        @keyframes postIn {
+          0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+      `}</style>
+    </>
+  );
+}
+
+const MARQUEE_LANGS = [
+  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
+  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
+  "संस्कृत", "कोंकणी", "मैथिली", "डोगरी", "मणिपुरी", "नेपाली",
+  "सिन्धी", "बोडो", "संथाली", "कश्मीरी",
+];
+
+function LanguageMarquee() {
+  const row = [...MARQUEE_LANGS, ...MARQUEE_LANGS];
+  return (
+    <div className="relative mt-12 overflow-hidden">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-page to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-page to-transparent" />
+      <div className="flex w-max gap-3 animate-[marquee_45s_linear_infinite]">
+        {row.map((lang, i) => (
+          <span
+            key={i}
+            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
+          >
+            {lang}
+          </span>
+        ))}
+      </div>
+      <div className="mt-3 flex w-max gap-3 animate-[marqueeReverse_55s_linear_infinite]">
+        {row.map((lang, i) => (
+          <span
+            key={i}
+            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
+          >
+            {lang}
+          </span>
+        ))}
+      </div>
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes marqueeReverse {
+          0% { transform: translateX(-50%); }
+          100% { transform: translateX(0); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function Reveal({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            setShown(true);
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "translateY(0)" : "translateY(24px)",
+        transition: "opacity 0.7s ease-out, transform 0.7s ease-out",
+      }}
+    >
+      {children}
+    </div>
   );
 }
