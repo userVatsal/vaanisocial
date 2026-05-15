@@ -153,3 +153,56 @@
     border-radius: 24px;
   }
 }
+
+/* Global animation system — applied across logged-in pages */
+@keyframes vaaniFadeUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes vaaniFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes vaaniSlideIn {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes vaaniScaleIn {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes vaaniShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@layer utilities {
+  .page-enter { animation: vaaniFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stagger-children > * { animation: vaaniFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stagger-children > *:nth-child(1)  { animation-delay: 0.02s; }
+  .stagger-children > *:nth-child(2)  { animation-delay: 0.06s; }
+  .stagger-children > *:nth-child(3)  { animation-delay: 0.10s; }
+  .stagger-children > *:nth-child(4)  { animation-delay: 0.14s; }
+  .stagger-children > *:nth-child(5)  { animation-delay: 0.18s; }
+  .stagger-children > *:nth-child(6)  { animation-delay: 0.22s; }
+  .stagger-children > *:nth-child(7)  { animation-delay: 0.26s; }
+  .stagger-children > *:nth-child(8)  { animation-delay: 0.30s; }
+  .stagger-children > *:nth-child(9)  { animation-delay: 0.34s; }
+  .stagger-children > *:nth-child(n+10) { animation-delay: 0.38s; }
+
+  .hover-lift { transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }
+  .hover-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, var(--g1) 0%, var(--g2) 50%, var(--g1) 100%);
+    background-size: 200% 100%;
+    animation: vaaniShimmer 1.6s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-enter,
+    .stagger-children > *,
+    .skeleton-shimmer { animation: none !important; }
+    .hover-lift { transition: none !important; }
+  }
+}
