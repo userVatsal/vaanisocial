@@ -9,6 +9,7 @@ import { useSession } from "@/hooks/use-session";
 import { fetchUserVaaks } from "@/lib/vaaks";
 import { Avatar } from "@/components/avatar";
 import { VaakCard } from "@/components/vaak-card";
+import { FollowButton } from "@/components/follow-button";
 
 export const Route = createFileRoute("/_app/profile/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} — vaani` }] }),
@@ -136,10 +137,14 @@ function ProfileHeader({
             </>
           )}
         </div>
-        {isMe && !editing && (
-          <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-g2 bg-white px-4 py-2 text-sm font-medium text-t1 hover:bg-g1">
-            <Pencil className="h-3.5 w-3.5" /> Edit
-          </button>
+        {isMe ? (
+          !editing && (
+            <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-g2 bg-white px-4 py-2 text-sm font-medium text-t1 hover:bg-g1">
+              <Pencil className="h-3.5 w-3.5" /> Edit
+            </button>
+          )
+        ) : (
+          <FollowButton targetId={profile.id} />
         )}
       </div>
 
