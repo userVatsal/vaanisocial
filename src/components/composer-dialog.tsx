@@ -17,7 +17,7 @@ export function ComposerDialog({
       <DialogContent className="rounded-3xl border-g2 sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">
-            {replyTo ? "Reply" : "Create a Vaak"}
+            {replyTo ? "Reply" : "Create a post"}
           </DialogTitle>
         </DialogHeader>
         <VaakComposer

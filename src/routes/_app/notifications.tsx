@@ -62,7 +62,7 @@ function NotificationsPage() {
       ) : !notifs || notifs.length === 0 ? (
         <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
           <h3 className="font-serif text-2xl text-t1">All quiet.</h3>
-          <p className="mt-2 text-sm text-t2">When people follow you or react to your vaaks, you'll see it here.</p>
+          <p className="mt-2 text-sm text-t2">When people follow you or react to your posts, you'll see it here.</p>
         </div>
       ) : (
         <ul className="divide-y divide-g2">
@@ -79,13 +79,13 @@ function NotifRow({ n }: { n: Notif }) {
 
   const verb =
     n.type === "follow" ? "followed you"
-      : n.type === "like" ? "liked your vaak"
-        : n.type === "reply" ? "replied to your vaak"
-          : "reposted your vaak";
+      : n.type === "like" ? "liked your post"
+        : n.type === "reply" ? "replied to your post"
+          : "reposted your post";
 
   const href = n.type === "follow"
     ? (n.actor ? `/profile/${n.actor.username}` : "#")
-    : (n.post_id ? `/vaak/${n.post_id}` : "#");
+    : (n.post_id ? `/post/${n.post_id}` : "#");
 
   return (
     <li className={`flex items-start gap-3 px-4 py-4 md:px-5 ${!n.read_at ? "bg-g1/40" : ""}`}>

@@ -86,7 +86,7 @@ export function VaakComposer({
             onClick={() => post.mutate()}
             className="rounded-xl bg-pu px-5 py-2 text-sm font-medium text-white shadow-soft transition-colors hover:bg-pu2 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {post.isPending ? "Posting…" : replyTo ? "Reply" : "Vaak"}
+            {post.isPending ? "Posting…" : replyTo ? "Reply" : "Post"}
           </button>
         </div>
       </div>

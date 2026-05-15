@@ -36,14 +36,14 @@ function Thread() {
         <button onClick={() => navigate({ to: "/home" })} className="rounded-full p-2 text-t1 hover:bg-g1">
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="font-serif text-xl">Vaak</h1>
+        <h1 className="font-serif text-xl">Post</h1>
       </header>
       {isLoading ? (
         <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
       ) : !data?.hydrated ? (
         <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
-          <p className="text-t2">This vaak doesn't exist.</p>
-          <Link to="/home" className="mt-3 inline-block text-pu hover:underline">Back to Sansaar</Link>
+          <p className="text-t2">This post doesn't exist.</p>
+          <Link to="/home" className="mt-3 inline-block text-pu hover:underline">Back to feed</Link>
         </div>
       ) : (
         <>

@@ -69,7 +69,7 @@ function SearchPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search vaaks, sabhas, people…"
+            placeholder="Search posts, communities, people…"
             className="flex-1 bg-transparent text-[15px] focus:outline-none"
             autoFocus
           />
@@ -100,11 +100,11 @@ function SearchPage() {
             </Section>
           )}
           {sabhas && sabhas.length > 0 && (
-            <Section title="Sabhas">
+            <Section title="Communities">
               <ul className="divide-y divide-g2">
                 {sabhas.map((s) => (
                   <li key={s.id}>
-                    <Link to="/sabhas/$slug" params={{ slug: s.slug }} className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5">
+                    <Link to="/communities/$slug" params={{ slug: s.slug }} className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-g1 text-pu">
                         <Users className="h-5 w-5" />
                       </div>
@@ -119,7 +119,7 @@ function SearchPage() {
             </Section>
           )}
           {vaaks && vaaks.length > 0 && (
-            <Section title="Vaaks">
+            <Section title="Posts">
               {vaaks.map((v) => <VaakCard key={v.id} vaak={v} invalidateKeys={[["search-vaaks"]]} />)}
             </Section>
           )}

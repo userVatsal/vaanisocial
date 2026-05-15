@@ -72,7 +72,7 @@ const POST_SELECT = `
   sabha:sabhas(slug, name)
 `;
 
-export async function fetchSansaarFeed(currentUserId: string | null): Promise<FeedVaak[]> {
+export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[]> {
   // top-level posts (no reply_to) ordered by created_at desc
   const { data: postsRaw, error } = await supabase
     .from("posts")
@@ -168,7 +168,7 @@ export async function fetchVaaksByIds(ids: string[], currentUserId: string | nul
   return hydrateVaaks(rows, currentUserId);
 }
 
-export async function fetchSabhaFeed(sabhaId: string, currentUserId: string | null) {
+export async function fetchCommunityFeed(sabhaId: string, currentUserId: string | null) {
   const { data } = await supabase
     .from("posts")
     .select(POST_SELECT)

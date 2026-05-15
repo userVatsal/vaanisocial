@@ -18,7 +18,7 @@ export const Route = createFileRoute("/manifesto")({
       <h2>2. Words over noise.</h2>
       <p>Text is the most honest medium online. We will resist the temptation to chase autoplay video and rage-bait.</p>
       <h2>3. Small is beautiful.</h2>
-      <p>The most meaningful things on the internet happen in small rooms. Sabhas should feel like communities, not stadiums.</p>
+      <p>The most meaningful things on the internet happen in small rooms. Communities on vaani should feel like communities, not stadiums.</p>
       <h2>4. The algorithm serves you, not us.</h2>
       <p>You should be able to see what you want to see, in the order you want to see it. Recommendations are help, not handcuffs.</p>
       <h2>5. India deserves its own ad network.</h2>

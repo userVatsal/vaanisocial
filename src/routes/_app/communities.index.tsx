@@ -9,18 +9,18 @@ import { useSession } from "@/hooks/use-session";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_app/communities/")({
-  head: () => ({ meta: [{ title: "Sabhas — vaani" }] }),
-  component: SabhasList,
+  head: () => ({ meta: [{ title: "Communities — vaani" }] }),
+  component: CommunitiesList,
 });
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
 
-function SabhasList() {
+function CommunitiesList() {
   const { user } = useSession();
   const [openCreate, setOpenCreate] = useState(false);
 
-  const { data: sabhas, isLoading } = useQuery({
-    queryKey: ["sabhas-list"],
+  const { data: communities, isLoading } = useQuery({
+    queryKey: ["communities-list"],
     queryFn: async () => {
       const { data } = await supabase
         .from("sabhas")
@@ -43,7 +43,7 @@ function SabhasList() {
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
-        <h1 className="font-serif text-2xl">Sabhas</h1>
+        <h1 className="font-serif text-2xl">Communities</h1>
         <button
           onClick={() => setOpenCreate(true)}
           className="inline-flex items-center gap-1.5 rounded-xl bg-pu px-3.5 py-2 text-sm font-medium text-white hover:bg-pu2"
@@ -54,14 +54,14 @@ function SabhasList() {
 
       {isLoading ? (
         <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
-      ) : !sabhas || sabhas.length === 0 ? (
+      ) : !communities || communities.length === 0 ? (
         <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
-          <h3 className="font-serif text-2xl text-t1">No Sabhas yet.</h3>
+          <h3 className="font-serif text-2xl text-t1">No communities yet.</h3>
           <p className="mt-2 text-sm text-t2">Create the first community on vaani.</p>
         </div>
       ) : (
         <ul className="divide-y divide-g2">
-          {sabhas.map((s) => {
+          {communities.map((s) => {
             const memberCount = (s.members as any)?.[0]?.count ?? 0;
             const joined = myMemberships?.has(s.id);
             return (
@@ -70,7 +70,7 @@ function SabhasList() {
                   <Users className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Link to="/sabhas/$slug" params={{ slug: s.slug }} className="block">
+                  <Link to="/communities/$slug" params={{ slug: s.slug }} className="block">
                     <div className="truncate font-medium text-t1 hover:underline">{s.name}</div>
                     <div className="truncate text-xs text-t2">/{s.slug} · {memberCount} member{memberCount === 1 ? "" : "s"}</div>
                     {s.description && <p className="mt-1 line-clamp-2 text-sm text-t2">{s.description}</p>}
@@ -83,7 +83,7 @@ function SabhasList() {
         </ul>
       )}
 
-      <CreateSabhaDialog open={openCreate} onOpenChange={setOpenCreate} />
+      <CreateCommunityDialog open={openCreate} onOpenChange={setOpenCreate} />
     </>
   );
 }
@@ -102,8 +102,8 @@ function JoinButton({ sabhaId, joined }: { sabhaId: string; joined: boolean }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-memberships"] });
-      qc.invalidateQueries({ queryKey: ["sabhas-list"] });
-      qc.invalidateQueries({ queryKey: ["sabha"] });
+      qc.invalidateQueries({ queryKey: ["communities-list"] });
+      qc.invalidateQueries({ queryKey: ["community"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -121,13 +121,13 @@ function JoinButton({ sabhaId, joined }: { sabhaId: string; joined: boolean }) {
   );
 }
 
-const sabhaSchema = z.object({
+const communitySchema = z.object({
   name: z.string().trim().min(1).max(50),
   slug: z.string().regex(/^[a-z0-9-]{2,30}$/, "2–30 lowercase letters, numbers, dashes"),
   description: z.string().trim().max(280).optional(),
 });
 
-function CreateSabhaDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { user } = useSession();
   const qc = useQueryClient();
   const [name, setName] = useState("");
@@ -136,7 +136,7 @@ function CreateSabhaDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const [busy, setBusy] = useState(false);
 
   const create = async () => {
-    const parsed = sabhaSchema.safeParse({ name, slug, description: description || undefined });
+    const parsed = communitySchema.safeParse({ name, slug, description: description || undefined });
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     if (!user) return;
     setBusy(true);
@@ -151,9 +151,9 @@ function CreateSabhaDialog({ open, onOpenChange }: { open: boolean; onOpenChange
       await supabase.from("sabha_members").insert({ user_id: user.id, sabha_id: data.id });
     }
     setBusy(false);
-    qc.invalidateQueries({ queryKey: ["sabhas-list"] });
+    qc.invalidateQueries({ queryKey: ["communities-list"] });
     qc.invalidateQueries({ queryKey: ["my-memberships"] });
-    toast.success("Sabha created");
+    toast.success("Community created");
     setName(""); setSlug(""); setDescription("");
     onOpenChange(false);
   };
@@ -161,7 +161,7 @@ function CreateSabhaDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-3xl border-g2 sm:max-w-[480px]">
-        <DialogHeader><DialogTitle className="font-serif text-2xl">Create a Sabha</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="font-serif text-2xl">Create a community</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <Input label="Name" value={name} onChange={(v) => { setName(v); if (!slug) setSlug(slugify(v)); }} />
           <Input label="Slug" value={slug} onChange={(v) => setSlug(slugify(v))} hint="Used in the URL" />

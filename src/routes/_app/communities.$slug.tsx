@@ -4,22 +4,22 @@ import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
-import { fetchSabhaFeed } from "@/lib/vaaks";
+import { fetchCommunityFeed } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
 export const Route = createFileRoute("/_app/communities/$slug")({
   head: ({ params }) => ({ meta: [{ title: `${params.slug} — vaani` }] }),
-  component: SabhaPage,
+  component: CommunityPage,
 });
 
-function SabhaPage() {
+function CommunityPage() {
   const { slug } = Route.useParams();
   const { user } = useSession();
   const qc = useQueryClient();
 
-  const { data: sabha, isLoading } = useQuery({
-    queryKey: ["sabha", slug],
+  const { data: community, isLoading } = useQuery({
+    queryKey: ["community", slug],
     queryFn: async () => {
       const { data } = await supabase
         .from("sabhas")
@@ -31,46 +31,46 @@ function SabhaPage() {
   });
 
   const { data: joined } = useQuery({
-    queryKey: ["sabha-joined", sabha?.id, user?.id],
-    enabled: !!sabha && !!user,
+    queryKey: ["community-joined", community?.id, user?.id],
+    enabled: !!community && !!user,
     queryFn: async () => {
-      const { data } = await supabase.from("sabha_members").select("id").eq("sabha_id", sabha!.id).eq("user_id", user!.id).maybeSingle();
+      const { data } = await supabase.from("sabha_members").select("id").eq("sabha_id", community!.id).eq("user_id", user!.id).maybeSingle();
       return !!data;
     },
   });
 
   const { data: feed } = useQuery({
-    queryKey: ["sabha-feed", sabha?.id, user?.id ?? null],
-    enabled: !!sabha,
-    queryFn: () => fetchSabhaFeed(sabha!.id, user?.id ?? null),
+    queryKey: ["community-feed", community?.id, user?.id ?? null],
+    enabled: !!community,
+    queryFn: () => fetchCommunityFeed(community!.id, user?.id ?? null),
   });
 
   const toggle = useMutation({
     mutationFn: async () => {
-      if (!user || !sabha) return;
+      if (!user || !community) return;
       if (joined) {
-        await supabase.from("sabha_members").delete().eq("user_id", user.id).eq("sabha_id", sabha.id);
+        await supabase.from("sabha_members").delete().eq("user_id", user.id).eq("sabha_id", community.id);
       } else {
-        await supabase.from("sabha_members").insert({ user_id: user.id, sabha_id: sabha.id });
+        await supabase.from("sabha_members").insert({ user_id: user.id, sabha_id: community.id });
       }
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["sabha", slug] });
-      qc.invalidateQueries({ queryKey: ["sabha-joined", sabha?.id] });
+      qc.invalidateQueries({ queryKey: ["community", slug] });
+      qc.invalidateQueries({ queryKey: ["community-joined", community?.id] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
   if (isLoading) return <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>;
-  if (!sabha) return <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5"><p className="text-t2">No such Sabha.</p></div>;
+  if (!community) return <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5"><p className="text-t2">No such community.</p></div>;
 
-  const memberCount = (sabha.members as any)?.[0]?.count ?? 0;
+  const memberCount = (community.members as any)?.[0]?.count ?? 0;
 
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
-        <h1 className="font-serif text-2xl">{sabha.name}</h1>
-        <p className="text-xs text-t2">/{sabha.slug}</p>
+        <h1 className="font-serif text-2xl">{community.name}</h1>
+        <p className="text-xs text-t2">/{community.slug}</p>
       </header>
 
       <section className="px-4 py-5 md:px-5">
@@ -80,9 +80,9 @@ function SabhaPage() {
               <Users className="h-6 w-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="font-serif text-2xl text-t1">{sabha.name}</h2>
+              <h2 className="font-serif text-2xl text-t1">{community.name}</h2>
               <p className="text-sm text-t2">{memberCount} member{memberCount === 1 ? "" : "s"}</p>
-              {sabha.description && <p className="mt-2 text-[15px] text-t1">{sabha.description}</p>}
+              {community.description && <p className="mt-2 text-[15px] text-t1">{community.description}</p>}
             </div>
             <button
               onClick={() => toggle.mutate()}
@@ -98,17 +98,17 @@ function SabhaPage() {
 
       {joined && (
         <div className="px-4 md:px-5">
-          <VaakComposer sabhaId={sabha.id} placeholder={`Share with ${sabha.name}…`} />
+          <VaakComposer sabhaId={community.id} placeholder={`Share with ${community.name}…`} />
         </div>
       )}
 
       <div className="mt-6">
         {!feed || feed.length === 0 ? (
           <div className="mx-4 surface-card p-10 text-center md:mx-5">
-            <p className="text-t2">No vaaks in this Sabha yet.</p>
+            <p className="text-t2">No posts in this community yet.</p>
           </div>
         ) : (
-          feed.map((v) => <VaakCard key={v.id} vaak={v} invalidateKeys={[["sabha-feed", sabha.id]]} />)
+          feed.map((v) => <VaakCard key={v.id} vaak={v} invalidateKeys={[["community-feed", community.id]]} />)
         )}
       </div>
     </>

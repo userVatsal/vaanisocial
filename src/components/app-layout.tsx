@@ -9,9 +9,9 @@ import { Avatar } from "./avatar";
 import { ComposerDialog } from "./composer-dialog";
 
 const nav = [
-  { to: "/home", label: "Sansaar", icon: Home },
+  { to: "/home", label: "Feed", icon: Home },
   { to: "/search", label: "Search", icon: Search },
-  { to: "/sabhas", label: "Sabhas", icon: Users },
+  { to: "/communities", label: "Communities", icon: Users },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/profile", label: "Profile", icon: UserIcon },
 ] as const;
@@ -127,7 +127,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-pu px-4 py-3.5 text-[15px] font-medium text-white shadow-soft transition-colors hover:bg-pu2"
             >
               <PenSquare className="h-4 w-4" />
-              Create Vaak
+              Create Post
             </button>
           </div>
           {me && (
@@ -201,7 +201,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] text-pu"
           >
             <PenSquare className="h-5 w-5" />
-            Vaak
+            Post
           </button>
         </div>
       </nav>

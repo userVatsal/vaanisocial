@@ -50,7 +50,7 @@ export const SignupEmail = ({
           <Link href={siteUrl} style={link}>
             {siteName}
           </Link>
-          . Confirm your email ({recipient}) to start posting your first Vaak.
+          . Confirm your email ({recipient}) to start posting.
         </Text>
         <Button style={button} href={confirmationUrl}>
           Confirm email

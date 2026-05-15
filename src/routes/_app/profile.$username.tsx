@@ -65,10 +65,10 @@ function Profile() {
       <ProfileHeader profile={profile} isMe={isMe} counts={counts} onUpdated={() => refetch()} />
 
       <div className="mt-4 border-t border-g2 px-4 py-3 md:px-5">
-        <h2 className="text-sm font-medium text-t2">Vaaks</h2>
+        <h2 className="text-sm font-medium text-t2">Posts</h2>
       </div>
       {!vaaks || vaaks.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-t2">No vaaks yet.</p>
+        <p className="px-5 py-10 text-center text-sm text-t2">No posts yet.</p>
       ) : (
         vaaks.map((v) => <VaakCard key={v.id} vaak={v} invalidateKeys={[["profile-vaaks"]]} />)
       )}
