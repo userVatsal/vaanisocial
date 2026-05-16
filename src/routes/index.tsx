@@ -29,7 +29,7 @@ const FLOATING_LANGS = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "vaani — India's voice, finally at home" },
+      { title: "vaani — The social platform for India and the world" },
       {
         name: "description",
         content:
