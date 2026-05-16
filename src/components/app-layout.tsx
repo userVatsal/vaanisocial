@@ -1,10 +1,11 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X, MessageSquare } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar } from "./avatar";
 import { ComposerDialog } from "./composer-dialog";
 
@@ -14,6 +15,7 @@ const nav = [
   { to: "/communities", label: "Communities", icon: Users },
   { to: "/launchpad", label: "Launch Pad", icon: Rocket },
   { to: "/agents", label: "AI Agents", icon: Bot },
+  { to: "/messages", label: "Messages", icon: MessageSquare },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { to: "/profile", label: "Profile", icon: UserIcon },
@@ -52,7 +54,24 @@ function useUnreadCount() {
         .is("read_at", null);
       return count ?? 0;
     },
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+  });
+}
+
+function useDmUnread() {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: ["dm-unread-total", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", user!.id)
+        .is("read_at", null);
+      return count ?? 0;
+    },
+    refetchInterval: 60000,
   });
 }
 
@@ -87,11 +106,53 @@ function NavItem({
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useSession();
   const { data: me } = useMyProfile();
   const { data: unread } = useUnreadCount();
+  const { data: dmUnread } = useDmUnread();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [composerOpen, setComposerOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Realtime: live notifications + DM badge
+  useEffect(() => {
+    if (!user) return;
+    const notifCh = supabase
+      .channel(`notif-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${user.id}` },
+        (payload) => {
+          qc.invalidateQueries({ queryKey: ["notifications-unread"] });
+          qc.invalidateQueries({ queryKey: ["notifications"] });
+          const t = (payload.new as { type?: string })?.type;
+          toast(
+            t === "follow" ? "New follower" :
+            t === "like" ? "Someone liked your post" :
+            t === "reply" ? "New reply" :
+            t === "repost" ? "Someone reposted you" :
+            t === "mention" ? "You were mentioned" : "New notification"
+          );
+        },
+      )
+      .subscribe();
+    const msgCh = supabase
+      .channel(`msg-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          const m = payload.new as { sender_id?: string };
+          if (m.sender_id && m.sender_id !== user.id) {
+            qc.invalidateQueries({ queryKey: ["dm-unread-total"] });
+            qc.invalidateQueries({ queryKey: ["conversations"] });
+          }
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(notifCh); supabase.removeChannel(msgCh); };
+  }, [user, qc]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -102,6 +163,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
     if (to === "/profile" && me) return pathname === `/profile/${me.username}`;
     return pathname === to || pathname.startsWith(to + "/");
   };
+
+  const badgeFor = (to: string) =>
+    to === "/notifications" ? unread :
+    to === "/messages" ? dmUnread : undefined;
 
   const profileTo = me ? `/profile/${me.username}` : "/profile";
 
@@ -124,7 +189,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     label={item.label}
                     icon={item.icon}
                     active={isActive(item.to)}
-                    badge={item.to === "/notifications" ? unread : undefined}
+                    badge={badgeFor(item.to)}
                   />
                 );
               })}
@@ -182,8 +247,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="mx-auto flex max-w-[640px] items-stretch justify-around px-2 py-1.5">
-          <BottomTab item={nav[0]} active={isActive("/home")} unread={unread} profileTo={profileTo} />
-          <BottomTab item={nav[1]} active={isActive("/search")} unread={unread} profileTo={profileTo} />
+          <BottomTab item={nav[0]} active={isActive("/home")} profileTo={profileTo} />
+          <BottomTab item={nav[1]} active={isActive("/search")} profileTo={profileTo} />
 
           {/* Center compose */}
           <button
@@ -194,7 +259,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <PenSquare className="h-6 w-6" />
           </button>
 
-          <BottomTab item={nav[5]} active={isActive("/notifications")} unread={unread} profileTo={profileTo} />
+          <BottomTab item={nav[6]} active={isActive("/notifications")} badge={unread} profileTo={profileTo} />
 
           <button
             onClick={() => setMoreOpen(true)}
@@ -263,9 +328,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     >
                       <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
                       <span>{item.label}</span>
-                      {item.to === "/notifications" && unread && unread > 0 ? (
+                      {badgeFor(item.to) && badgeFor(item.to)! > 0 ? (
                         <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-pu px-1.5 text-[11px] font-medium text-white">
-                          {unread > 9 ? "9+" : unread}
+                          {badgeFor(item.to)! > 9 ? "9+" : badgeFor(item.to)}
                         </span>
                       ) : null}
                     </Link>
@@ -294,16 +359,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
 function BottomTab({
   item,
   active,
-  unread,
+  badge,
   profileTo,
 }: {
   item: { to: string; label: string; icon: typeof Home };
   active: boolean;
-  unread?: number;
+  badge?: number;
   profileTo: string;
 }) {
   const to = item.to === "/profile" ? profileTo : item.to;
-  const showBadge = item.to === "/notifications" && unread && unread > 0;
+  const showBadge = badge && badge > 0;
   const Icon = item.icon;
   return (
     <Link
@@ -316,7 +381,7 @@ function BottomTab({
         <Icon className={`h-6 w-6 transition-transform ${active ? "scale-110" : ""}`} strokeWidth={active ? 2.25 : 1.75} />
         {showBadge ? (
           <span className="absolute -right-1.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-pu px-1 text-[10px] font-medium text-white">
-            {unread! > 9 ? "9+" : unread}
+            {badge! > 9 ? "9+" : badge}
           </span>
         ) : null}
       </span>
