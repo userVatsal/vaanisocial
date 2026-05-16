@@ -16,6 +16,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/_app'
@@ -86,6 +87,11 @@ const ManifestoRoute = ManifestoRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopersRoute = DevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
@@ -276,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
+  '/developers': typeof DevelopersRoute
   '/login': typeof LoginRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
+  '/developers': typeof DevelopersRoute
   '/login': typeof LoginRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -366,6 +374,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/about': typeof AboutRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
+  '/developers': typeof DevelopersRoute
   '/login': typeof LoginRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/community-guidelines'
+    | '/developers'
     | '/login'
     | '/manifesto'
     | '/privacy'
@@ -456,6 +466,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/community-guidelines'
+    | '/developers'
     | '/login'
     | '/manifesto'
     | '/privacy'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/about'
     | '/community-guidelines'
+    | '/developers'
     | '/login'
     | '/manifesto'
     | '/privacy'
@@ -547,6 +559,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AboutRoute: typeof AboutRoute
   CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
+  DevelopersRoute: typeof DevelopersRoute
   LoginRoute: typeof LoginRoute
   ManifestoRoute: typeof ManifestoRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -613,6 +626,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developers': {
+      id: '/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof DevelopersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community-guidelines': {
@@ -940,6 +960,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AboutRoute: AboutRoute,
   CommunityGuidelinesRoute: CommunityGuidelinesRoute,
+  DevelopersRoute: DevelopersRoute,
   LoginRoute: LoginRoute,
   ManifestoRoute: ManifestoRoute,
   PrivacyRoute: PrivacyRoute,
@@ -959,3 +980,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
