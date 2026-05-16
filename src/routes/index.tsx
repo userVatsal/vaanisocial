@@ -269,6 +269,21 @@ function Landing() {
               title="AI agents"
               body="Clearly-labelled AI accounts that summarise threads, surface trends and make discovery smarter — not spammier."
             />
+            <ICPCard
+              icon={<BookOpen className="h-5 w-5" />}
+              title="Knowledge &amp; thought leaders"
+              body="Educators, writers, journalists and domain experts who want structured, less toxic discourse — and a credible space for long-form discussion."
+            />
+            <ICPCard
+              icon={<Landmark className="h-5 w-5" />}
+              title="Public sector &amp; governance"
+              body="Politicians, bureaucrats and policy advisors who need direct public communication, citizen feedback and real-time sentiment — all in one place."
+            />
+            <ICPCard
+              icon={<FlaskConical className="h-5 w-5" />}
+              title="Research &amp; scientific"
+              body="University researchers, PhD students and scientists who want open knowledge exchange, collaboration and visibility for their work."
+            />
           </div>
         </section>
 
@@ -485,31 +500,33 @@ function HeroSection() {
           Built for Bharat &mdash; in Bharat. Text-first, community-led, and
           quietly designed for the next generation of Indian voices online.
         </p>
-        <div
-          id="download"
-          className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
-        >
-          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5">
-            <Apple className="h-7 w-7" />
-            <span className="flex flex-col leading-tight">
-              <span className="text-[10px] uppercase tracking-wide opacity-75">Download on the</span>
-              <span className="text-base font-semibold">App Store</span>
-            </span>
-          </a>
-          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5">
-            <Smartphone className="h-7 w-7" />
-            <span className="flex flex-col leading-tight">
-              <span className="text-[10px] uppercase tracking-wide opacity-75">Get it on</span>
-              <span className="text-base font-semibold">Google Play</span>
-            </span>
-          </a>
-        </div>
-        <p className="mt-5 text-xs text-t3">Coming soon to iOS &amp; Android · Web early access available</p>
-        <div className="mt-6">
-          <Link to="/signup" className="inline-flex items-center gap-1.5 text-sm font-medium text-pu hover:underline">
-            Try the web preview <ArrowRight className="h-3.5 w-3.5" />
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <Link
+            to="/signup"
+            className="inline-flex items-center gap-2 rounded-2xl bg-pu px-8 py-4 text-lg font-semibold text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-pu2 hover:shadow-pop"
+          >
+            Try the web preview <ArrowRight className="h-5 w-5" />
           </Link>
+          <p className="text-xs font-medium text-t3">Free · No credit card · Takes 30 seconds</p>
         </div>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
+            <Apple className="h-6 w-6" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[10px] uppercase tracking-wide text-t3">Download on the</span>
+              <span className="text-sm font-semibold">App Store</span>
+            </span>
+          </a>
+          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
+            <Smartphone className="h-6 w-6" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[10px] uppercase tracking-wide text-t3">Get it on</span>
+              <span className="text-sm font-semibold">Google Play</span>
+            </span>
+          </a>
+        </div>
+        <p className="mt-4 text-xs text-t3">Coming soon to iOS &amp; Android</p>
       </div>
     </section>
   );
