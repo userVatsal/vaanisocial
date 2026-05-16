@@ -16,6 +16,7 @@ type Props = {
   autoFocus?: boolean;
   onPosted?: () => void;
   compact?: boolean;
+  initialContent?: string;
 };
 
 export function VaakComposer({
@@ -25,9 +26,10 @@ export function VaakComposer({
   autoFocus,
   onPosted,
   compact,
+  initialContent = "",
 }: Props) {
   const { user } = useSession();
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(initialContent);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);

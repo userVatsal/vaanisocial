@@ -31,7 +31,7 @@ export type FeedVaak = {
 // Linkify @mentions in post content. Splits on @username tokens and renders
 // the matched usernames as links to /profile/$username.
 function renderContent(text: string) {
-  const parts = text.split(/(@[a-zA-Z0-9_]{3,20})/g);
+  const parts = text.split(/(@[a-zA-Z0-9_]{3,20}|#[a-zA-Z0-9_]{2,40})/g);
   return parts.map((part, i) => {
     if (part.startsWith("@") && /^@[a-zA-Z0-9_]{3,20}$/.test(part)) {
       const username = part.slice(1).toLowerCase();
@@ -40,6 +40,20 @@ function renderContent(text: string) {
           key={i}
           to="/profile/$username"
           params={{ username }}
+          onClick={(e) => e.stopPropagation()}
+          className="text-pu hover:underline"
+        >
+          {part}
+        </Link>
+      );
+    }
+    if (part.startsWith("#") && /^#[a-zA-Z0-9_]{2,40}$/.test(part)) {
+      const tag = part.slice(1).toLowerCase();
+      return (
+        <Link
+          key={i}
+          to="/hashtag/$tag"
+          params={{ tag }}
           onClick={(e) => e.stopPropagation()}
           className="text-pu hover:underline"
         >
