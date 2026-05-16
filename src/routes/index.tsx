@@ -17,6 +17,9 @@ import {
   Check,
   BadgeCheck,
   Bot,
+  BookOpen,
+  Landmark,
+  FlaskConical,
 } from "lucide-react";
 
 const FLOATING_LANGS = [
