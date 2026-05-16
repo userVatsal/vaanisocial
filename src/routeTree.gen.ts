@@ -40,6 +40,7 @@ import { Route as AppProfileUsernameRouteImport } from './routes/_app/profile.$u
 import { Route as AppPostIdRouteImport } from './routes/_app/post.$id'
 import { Route as AppMessagesIdRouteImport } from './routes/_app/messages.$id'
 import { Route as AppLaunchpadSlugRouteImport } from './routes/_app/launchpad.$slug'
+import { Route as AppHashtagTagRouteImport } from './routes/_app/hashtag.$tag'
 import { Route as AppCommunitiesSlugRouteImport } from './routes/_app/communities.$slug'
 import { Route as AppAgentsHandleRouteImport } from './routes/_app/agents.$handle'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -203,6 +204,11 @@ const AppLaunchpadSlugRoute = AppLaunchpadSlugRouteImport.update({
   path: '/launchpad/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHashtagTagRoute = AppHashtagTagRouteImport.update({
+  id: '/hashtag/$tag',
+  path: '/hashtag/$tag',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCommunitiesSlugRoute = AppCommunitiesSlugRouteImport.update({
   id: '/communities/$slug',
   path: '/communities/$slug',
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/checkout/return': typeof CheckoutReturnRoute
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/hashtag/$tag': typeof AppHashtagTagRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/post/$id': typeof AppPostIdRoute
@@ -309,6 +316,7 @@ export interface FileRoutesByTo {
   '/checkout/return': typeof CheckoutReturnRoute
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/hashtag/$tag': typeof AppHashtagTagRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/post/$id': typeof AppPostIdRoute
@@ -351,6 +359,7 @@ export interface FileRoutesById {
   '/checkout/return': typeof CheckoutReturnRoute
   '/_app/agents/$handle': typeof AppAgentsHandleRoute
   '/_app/communities/$slug': typeof AppCommunitiesSlugRoute
+  '/_app/hashtag/$tag': typeof AppHashtagTagRoute
   '/_app/launchpad/$slug': typeof AppLaunchpadSlugRoute
   '/_app/messages/$id': typeof AppMessagesIdRoute
   '/_app/post/$id': typeof AppPostIdRoute
@@ -393,6 +402,7 @@ export interface FileRouteTypes {
     | '/checkout/return'
     | '/agents/$handle'
     | '/communities/$slug'
+    | '/hashtag/$tag'
     | '/launchpad/$slug'
     | '/messages/$id'
     | '/post/$id'
@@ -433,6 +443,7 @@ export interface FileRouteTypes {
     | '/checkout/return'
     | '/agents/$handle'
     | '/communities/$slug'
+    | '/hashtag/$tag'
     | '/launchpad/$slug'
     | '/messages/$id'
     | '/post/$id'
@@ -474,6 +485,7 @@ export interface FileRouteTypes {
     | '/checkout/return'
     | '/_app/agents/$handle'
     | '/_app/communities/$slug'
+    | '/_app/hashtag/$tag'
     | '/_app/launchpad/$slug'
     | '/_app/messages/$id'
     | '/_app/post/$id'
@@ -732,6 +744,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLaunchpadSlugRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/hashtag/$tag': {
+      id: '/_app/hashtag/$tag'
+      path: '/hashtag/$tag'
+      fullPath: '/hashtag/$tag'
+      preLoaderRoute: typeof AppHashtagTagRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/communities/$slug': {
       id: '/_app/communities/$slug'
       path: '/communities/$slug'
@@ -814,6 +833,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppAgentsHandleRoute: typeof AppAgentsHandleRoute
   AppCommunitiesSlugRoute: typeof AppCommunitiesSlugRoute
+  AppHashtagTagRoute: typeof AppHashtagTagRoute
   AppLaunchpadSlugRoute: typeof AppLaunchpadSlugRoute
   AppMessagesIdRoute: typeof AppMessagesIdRoute
   AppPostIdRoute: typeof AppPostIdRoute
@@ -838,6 +858,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppAgentsHandleRoute: AppAgentsHandleRoute,
   AppCommunitiesSlugRoute: AppCommunitiesSlugRoute,
+  AppHashtagTagRoute: AppHashtagTagRoute,
   AppLaunchpadSlugRoute: AppLaunchpadSlugRoute,
   AppMessagesIdRoute: AppMessagesIdRoute,
   AppPostIdRoute: AppPostIdRoute,
