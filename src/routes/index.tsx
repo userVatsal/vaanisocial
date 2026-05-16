@@ -351,6 +351,18 @@ function FeatureCard({
   );
 }
 
+function ICPCard({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+  return (
+    <div className="surface-card p-6 shadow-soft transition-shadow hover:shadow-pop">
+      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-pu/10 text-pu">
+        {icon}
+      </div>
+      <h3 className="mt-4 font-serif text-xl text-t1" dangerouslySetInnerHTML={{ __html: title }} />
+      <p className="mt-2 text-[15px] leading-relaxed text-t2">{body}</p>
+    </div>
+  );
+}
+
 function BulletItem({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2.5">
