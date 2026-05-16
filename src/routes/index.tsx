@@ -495,7 +495,7 @@ function HeroSection() {
           The social platform for India, Indians, and the world.
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
-          The social platform built for India, Indians, and the world.
+          Text-first, community-led, and designed for the next generation of Indian voices — at home and abroad.
         </p>
         <div className="mt-10 flex flex-col items-center gap-4">
           <Link
