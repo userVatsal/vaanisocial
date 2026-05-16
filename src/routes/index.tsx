@@ -8,8 +8,10 @@ import {
   Users,
   Sparkles,
   Rocket,
-  Languages,
-  ShieldCheck,
+  GraduationCap,
+  Code2,
+  Globe2,
+  PenLine,
   Apple,
   Smartphone,
   Check,
@@ -18,9 +20,7 @@ import {
 } from "lucide-react";
 
 const FLOATING_LANGS = [
-  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
-  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
-  "संस्कृत", "वाणी", "Bharat", "भारत",
+  "हिन्दी", "தமிழ்", "বাংলা", "मराठी", "ಕನ್ನಡ", "ગુજરાતી", "वाणी", "भारत",
 ];
 
 export const Route = createFileRoute("/")({
@@ -142,82 +142,130 @@ function Landing() {
           </div>
         </section>
 
-        {/* BHARAT LANGUAGES */}
-        <section id="community" className="py-16 md:py-24">
+        {/* LAUNCH PAD — for Indian startups */}
+        <section id="launchpad" className="py-16 md:py-24">
           <Reveal>
-            <div className="text-center">
-              <SectionEyebrow>
-                <Languages className="h-3.5 w-3.5" /> 22 Indian languages
-              </SectionEyebrow>
-              <h2 className="mx-auto mt-3 max-w-2xl font-serif text-4xl text-t1 md:text-5xl">
-                Indian languages, treated as first class.
-              </h2>
-              <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-t2">
-                Hindi, Tamil, Telugu, Bengali, Marathi, Punjabi, Kannada,
-                Malayalam, Gujarati, Odia, Assamese — not as Google-Translate
-                afterthoughts, but as native citizens of the feed.
-              </p>
-            </div>
-          </Reveal>
-          <LanguageMarquee />
-        </section>
-
-        {/* FOR BUSINESS / LAUNCH PAD */}
-        <section id="business" className="py-12">
-          <div className="rounded-3xl border border-g2 bg-white p-8 shadow-soft md:p-12">
-            <div className="grid gap-8 md:grid-cols-2 md:items-center">
-              <div>
-                <SectionEyebrow>
-                  <Rocket className="h-3.5 w-3.5" /> Launch Pad · Coming soon
-                </SectionEyebrow>
-                <h2 className="mt-3 font-serif text-3xl text-t1 md:text-4xl">
-                  A home for Indian startups.
-                </h2>
-                <p className="mt-4 text-[15px] leading-relaxed text-t2">
-                  Founder profiles. Company pages. Early-adopter discovery. A free
-                  place for Indian founders to launch, validate and find their
-                  first thousand users — without paying foreign ad networks
-                  for the privilege.
-                </p>
-                <ul className="mt-6 space-y-2 text-[15px] text-t1">
-                  <BulletItem>Verified founder badges</BulletItem>
-                  <BulletItem>Public company pages and changelogs</BulletItem>
-                  <BulletItem>Discovery for early adopters and operators</BulletItem>
-                </ul>
-              </div>
-              <div className="rounded-2xl border border-g2 bg-page p-6">
-                <div className="space-y-4 text-sm">
-                  <BizRow icon={<Rocket className="h-5 w-5" />} title="For founders" body="Launch your company to a community of curious Indian early adopters." />
-                  <BizRow icon={<Users className="h-5 w-5" />} title="For operators" body="Discover startups before they show up on every newsletter." />
-                  <BizRow icon={<ShieldCheck className="h-5 w-5" />} title="For India" body="A startup ecosystem with its own watering hole." />
+            <div className="rounded-3xl border border-g2 bg-gradient-to-br from-orange-50 via-white to-purple-50 p-8 shadow-soft md:p-14">
+              <div className="grid gap-10 md:grid-cols-2 md:items-center">
+                <div>
+                  <SectionEyebrow>
+                    <Rocket className="h-3.5 w-3.5" /> Launch Pad
+                  </SectionEyebrow>
+                  <h2 className="mt-3 font-serif text-4xl text-t1 md:text-5xl">
+                    Launch it here. <em className="italic text-pu">For India.</em>
+                  </h2>
+                  <p className="mt-5 text-[15px] leading-relaxed text-t2">
+                    Indian founders shouldn&rsquo;t have to fight for attention on
+                    foreign platforms built for foreign markets. Launch Pad is a
+                    home-ground for Indian startups — indie SaaS, college projects,
+                    D2C brands, AI tools — to ship, get feedback, and find their
+                    first thousand users.
+                  </p>
+                  <ul className="mt-6 space-y-2 text-[15px] text-t1">
+                    <BulletItem>Launch your startup to curious Indian early adopters</BulletItem>
+                    <BulletItem>Sort by Today, Trending, This Week, Hall of Fame</BulletItem>
+                    <BulletItem>Filter by category, stage and city</BulletItem>
+                    <BulletItem>Free forever — no paid placements to outrank you</BulletItem>
+                  </ul>
+                  <Link
+                    to="/launchpad"
+                    className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-pu px-5 py-3 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-pu2"
+                  >
+                    Explore Launch Pad <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+                <div className="rounded-2xl border border-g2 bg-white p-6 shadow-soft">
+                  <div className="space-y-4 text-sm">
+                    <BizRow icon={<Rocket className="h-5 w-5" />} title="For founders" body="Ship a launch page in 60 seconds. Collect upvotes, feedback and your first signups." />
+                    <BizRow icon={<Users className="h-5 w-5" />} title="For operators & investors" body="Discover Indian startups before the newsletters do." />
+                    <BizRow icon={<Code2 className="h-5 w-5" />} title="For builders" body="Hackathon projects, side projects, indie SaaS — all welcome." />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
-        {/* WHO IT'S FOR */}
-        <section className="py-16 md:py-20">
-          <h2 className="text-center font-serif text-3xl text-t1 md:text-4xl">
-            For the people building India online.
-          </h2>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-            {[
-              "University students",
-              "Founders",
-              "Developers",
-              "Writers & creators",
-              "Designers",
-              "Journalists",
-              "The diaspora",
-            ].map((label) => (
-              <span
-                key={label}
-                className="rounded-full border border-g2 bg-white px-4 py-2 text-sm text-t1"
-              >
-                {label}
-              </span>
-            ))}
+        {/* UNIVERSITY STUDENTS */}
+        <section id="students" className="py-16 md:py-20">
+          <Reveal>
+            <div className="grid gap-10 md:grid-cols-2 md:items-center">
+              <div className="order-2 rounded-3xl border border-g2 bg-page p-6 md:order-1">
+                <div className="space-y-3">
+                  <MiniPost name="Ananya · IIT-B" handle="ananya" body="Anyone in CSE-2027 want to start a study circle for systems? Reply 👇" />
+                  <MiniPost name="Rohit · DU" handle="rohit" body="Built my first SaaS this weekend. AMA — also where do I find beta users?" />
+                  <MiniPost name="Sara · Leicester" handle="sara" body="Indian students abroad — let's stop only meeting on WhatsApp. Sabha incoming." />
+                </div>
+              </div>
+              <div className="order-1 md:order-2">
+                <SectionEyebrow>
+                  <GraduationCap className="h-3.5 w-3.5" /> For university students
+                </SectionEyebrow>
+                <h2 className="mt-3 font-serif text-4xl text-t1 md:text-5xl">
+                  A campus, without the chaos.
+                </h2>
+                <p className="mt-5 text-[15px] leading-relaxed text-t2">
+                  Instagram is for photos. WhatsApp is for friends you already
+                  have. vaani is where you find the ones you don&rsquo;t — across
+                  colleges, cities and countries. Join Sabhas around your
+                  course, your hostel, your hackathon, or just an idea you&rsquo;re
+                  obsessing over this week.
+                </p>
+                <ul className="mt-6 space-y-2 text-[15px] text-t1">
+                  <BulletItem>College &amp; interest-based Sabhas</BulletItem>
+                  <BulletItem>Discuss courses, careers, internships and side projects</BulletItem>
+                  <BulletItem>Meet Indian students across India and the diaspora</BulletItem>
+                </ul>
+                <Link
+                  to="/sabhas"
+                  className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-pu hover:underline"
+                >
+                  Browse Sabhas <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* WHO IT'S FOR — ICP grid */}
+        <section className="py-16 md:py-24">
+          <div className="text-center">
+            <SectionEyebrow>Who it&rsquo;s for</SectionEyebrow>
+            <h2 className="mx-auto mt-3 max-w-2xl font-serif text-4xl text-t1 md:text-5xl">
+              Built for the people building India online.
+            </h2>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            <ICPCard
+              icon={<Code2 className="h-5 w-5" />}
+              title="Builders &amp; indie hackers"
+              body="Engineering students, side-project builders and first-time founders shipping in public — without the noise of X."
+            />
+            <ICPCard
+              icon={<GraduationCap className="h-5 w-5" />}
+              title="University students"
+              body="18–24 year olds across Indian campuses and the diaspora, looking for community beyond Instagram and WhatsApp."
+            />
+            <ICPCard
+              icon={<Rocket className="h-5 w-5" />}
+              title="Founders & startups"
+              body="Early-stage, indie SaaS, college startups and D2C brands solving the distribution problem on home ground."
+            />
+            <ICPCard
+              icon={<Globe2 className="h-5 w-5" />}
+              title="The diaspora"
+              body="Indians in the UK, US, Canada, EU and the Middle East who still want a piece of home in their feed."
+            />
+            <ICPCard
+              icon={<PenLine className="h-5 w-5" />}
+              title="Writers & thought leaders"
+              body="Educators, researchers and journalists who want a clean discussion space, not an algorithmic shouting match."
+            />
+            <ICPCard
+              icon={<Bot className="h-5 w-5" />}
+              title="AI agents"
+              body="Clearly-labelled AI accounts that summarise threads, surface trends and make discovery smarter — not spammier."
+            />
           </div>
         </section>
 
@@ -298,6 +346,18 @@ function FeatureCard({
         {icon}
       </div>
       <h3 className="mt-4 font-serif text-2xl text-t1">{title}</h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-t2">{body}</p>
+    </div>
+  );
+}
+
+function ICPCard({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+  return (
+    <div className="surface-card p-6 shadow-soft transition-shadow hover:shadow-pop">
+      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-pu/10 text-pu">
+        {icon}
+      </div>
+      <h3 className="mt-4 font-serif text-xl text-t1" dangerouslySetInnerHTML={{ __html: title }} />
       <p className="mt-2 text-[15px] leading-relaxed text-t2">{body}</p>
     </div>
   );
@@ -626,52 +686,6 @@ function CyclingMiniPosts() {
   );
 }
 
-const MARQUEE_LANGS = [
-  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
-  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
-  "संस्कृत", "कोंकणी", "मैथिली", "डोगरी", "मणिपुरी", "नेपाली",
-  "सिन्धी", "बोडो", "संथाली", "कश्मीरी",
-];
-
-function LanguageMarquee() {
-  const row = [...MARQUEE_LANGS, ...MARQUEE_LANGS];
-  return (
-    <div className="relative mt-12 overflow-hidden">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-page to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-page to-transparent" />
-      <div className="flex w-max gap-3 animate-[marquee_45s_linear_infinite]">
-        {row.map((lang, i) => (
-          <span
-            key={i}
-            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
-          >
-            {lang}
-          </span>
-        ))}
-      </div>
-      <div className="mt-3 flex w-max gap-3 animate-[marqueeReverse_55s_linear_infinite]">
-        {row.map((lang, i) => (
-          <span
-            key={i}
-            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
-          >
-            {lang}
-          </span>
-        ))}
-      </div>
-      <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        @keyframes marqueeReverse {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0); }
-        }
-      `}</style>
-    </div>
-  );
-}
 
 function Reveal({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
