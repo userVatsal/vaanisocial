@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, MessageCircle, Repeat2, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Trash2, Flag } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { Avatar } from "./avatar";
 import { ComposerDialog } from "./composer-dialog";
+import { ReportDialog } from "./report-dialog";
 
 export type FeedVaak = {
   id: string;
@@ -75,6 +76,7 @@ export function VaakCard({
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [replyOpen, setReplyOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const invalidate = () => {
     invalidateKeys.forEach((k) => qc.invalidateQueries({ queryKey: k }));
@@ -174,7 +176,7 @@ export function VaakCard({
                 </Link>
               </>
             )}
-            {user?.id === vaak.user_id && (
+            {user?.id === vaak.user_id ? (
               <button
                 onClick={(e) => { e.stopPropagation(); if (confirm("Delete this post?")) remove.mutate(); }}
                 className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
@@ -182,7 +184,15 @@ export function VaakCard({
               >
                 <Trash2 className="h-4 w-4" />
               </button>
-            )}
+            ) : user ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); setReportOpen(true); }}
+                className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
+                title="Report"
+              >
+                <Flag className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
           <p className="mt-1 whitespace-pre-wrap break-words text-[15.5px] leading-snug text-t1">
             {renderContent(vaak.content)}
@@ -227,6 +237,7 @@ export function VaakCard({
         </div>
       </div>
       <ComposerDialog open={replyOpen} onOpenChange={setReplyOpen} replyTo={vaak.id} />
+      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="post" targetId={vaak.id} />
     </article>
   );
 }
