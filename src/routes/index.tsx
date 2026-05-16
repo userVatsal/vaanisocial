@@ -497,8 +497,7 @@ function HeroSection() {
           <em className="italic">finally at home.</em>
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
-          Built for Bharat &mdash; in Bharat. Text-first, community-led, and
-          quietly designed for the next generation of Indian voices online.
+          The social platform built for India, Indians, and the world.
         </p>
         <div className="mt-10 flex flex-col items-center gap-4">
           <Link
