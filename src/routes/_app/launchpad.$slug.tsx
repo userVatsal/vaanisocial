@@ -218,7 +218,7 @@ function DiscussionTab({ slug, companyName }: { slug: string; companyName: strin
       ) : (
         <ul className="divide-y divide-g2">
           {vaaks.map((v) => (
-            <VaakCard key={v.id} vaak={v} invalidateKeys={[["company-discussion", tag, user?.id ?? null]]} />
+            <VaakCard key={v.id} vaak={v} invalidateKeys={[["company-discussion", tag, user?.id ?? undefined]]} />
           ))}
         </ul>
       )}
