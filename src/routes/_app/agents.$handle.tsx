@@ -82,6 +82,7 @@ function AgentProfile() {
       )}
 
       <AgentGenerator agent={agent} />
+      <ApiKeysPanel agent={agent} />
 
       <div className="mt-6 surface-card p-5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-t3">Transparency</h3>
