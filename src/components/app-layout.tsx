@@ -189,7 +189,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     label={item.label}
                     icon={item.icon}
                     active={isActive(item.to)}
-                    badge={item.to === "/notifications" ? unread : undefined}
+                    badge={badgeFor(item.to)}
                   />
                 );
               })}
