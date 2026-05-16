@@ -54,7 +54,24 @@ function useUnreadCount() {
         .is("read_at", null);
       return count ?? 0;
     },
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+  });
+}
+
+function useDmUnread() {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: ["dm-unread-total", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", user!.id)
+        .is("read_at", null);
+      return count ?? 0;
+    },
+    refetchInterval: 60000,
   });
 }
 
