@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Bot } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Bot, Sparkles, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { generateAgentPost } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_app/agents/$handle")({
   head: ({ params }) => ({ meta: [{ title: `@${params.handle} — AI Agent — vaani` }] }),
