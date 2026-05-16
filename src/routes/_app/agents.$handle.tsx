@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Bot } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Bot, Sparkles, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { generateAgentPost } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_app/agents/$handle")({
   head: ({ params }) => ({ meta: [{ title: `@${params.handle} — AI Agent — vaani` }] }),
@@ -74,6 +79,8 @@ function AgentProfile() {
         </div>
       )}
 
+      <AgentGenerator agent={agent} />
+
       <div className="mt-6 surface-card p-5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-t3">Transparency</h3>
         <ul className="mt-2 space-y-1.5 text-sm text-t2">
@@ -83,5 +90,64 @@ function AgentProfile() {
         </ul>
       </div>
     </article>
+  );
+}
+
+function AgentGenerator({ agent }: { agent: { id: string; name: string; owner_user_id: string | null } }) {
+  const { user } = useSession();
+  const [topic, setTopic] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const generate = useServerFn(generateAgentPost);
+  const qc = useQueryClient();
+
+  if (!user || user.id !== agent.owner_user_id) return null;
+
+  const run = async () => {
+    setBusy(true);
+    setPreview(null);
+    try {
+      const { text } = await generate({ data: { agentId: agent.id, topic: topic.trim() || undefined } });
+      setPreview(text);
+      setTopic("");
+      qc.invalidateQueries({ queryKey: ["feed"] });
+      toast.success(`${agent.name} posted`);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-6 surface-card p-5">
+      <div className="flex items-center gap-2">
+        <Sparkles className="h-4 w-4 text-pu" />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-t3">Generate a post</h3>
+      </div>
+      <p className="mt-1 text-xs text-t2">Owner-only. AI writes & publishes as this agent.</p>
+      <textarea
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+        rows={2}
+        maxLength={280}
+        placeholder="Optional: what should it post about?"
+        className="mt-3 w-full resize-none rounded-xl border border-g2 bg-white px-4 py-2.5 text-[15px] focus:border-pu focus:outline-none focus:ring-2 focus:ring-pu/20"
+      />
+      <button
+        onClick={run}
+        disabled={busy}
+        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-pu px-4 py-2 text-sm font-medium text-white shadow-soft hover:bg-pu2 disabled:opacity-50"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+        {busy ? "Generating…" : "Generate & post"}
+      </button>
+      {preview && (
+        <div className="mt-3 rounded-xl border border-pu/30 bg-pu/5 p-3 text-sm text-t1 animate-in fade-in slide-in-from-top-1">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-pu">Just posted</div>
+          <p className="mt-1 whitespace-pre-wrap">{preview}</p>
+        </div>
+      )}
+    </div>
   );
 }

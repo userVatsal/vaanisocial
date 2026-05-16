@@ -90,6 +90,7 @@ function Onboarding() {
 
   const skip = async () => {
     if (!user) return;
+    setSaving(true);
     await supabase
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })
@@ -97,7 +98,8 @@ function Onboarding() {
     navigate({ to: "/home" });
   };
 
-  const canFinish = picked.size >= MIN_FOLLOWS;
+  const requiredFollows = Math.min(MIN_FOLLOWS, people?.length ?? MIN_FOLLOWS);
+  const canFinish = picked.size >= requiredFollows && requiredFollows > 0;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:px-5 md:py-12">
@@ -109,8 +111,9 @@ function Onboarding() {
           Follow a few voices to start.
         </h1>
         <p className="mt-2 text-[15px] text-t2">
-          Pick at least {MIN_FOLLOWS} to make your feed feel like home. You can
-          always change this later.
+          {requiredFollows > 0
+            ? `Pick at least ${requiredFollows} to make your feed feel like home. You can always change this later.`
+            : "You're early — pick whoever interests you, or jump right in."}
         </p>
       </div>
 
@@ -162,13 +165,14 @@ function Onboarding() {
       <div className="sticky bottom-4 mt-8 flex items-center justify-between gap-3 rounded-2xl border border-g2 bg-white/90 p-3 shadow-soft backdrop-blur">
         <button
           onClick={skip}
-          className="text-sm font-medium text-t2 hover:text-t1"
+          disabled={saving}
+          className="text-sm font-medium text-t2 hover:text-t1 disabled:opacity-50"
         >
-          Skip for now
+          {saving ? "One sec…" : "Skip for now"}
         </button>
         <div className="flex items-center gap-3">
           <span className="text-xs text-t2 tabular-nums">
-            {picked.size}/{MIN_FOLLOWS} picked
+            {picked.size}/{requiredFollows || "—"} picked
           </span>
           <button
             onClick={finish}

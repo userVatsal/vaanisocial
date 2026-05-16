@@ -54,8 +54,8 @@ function Signup() {
     });
     setLoading(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Welcome to vaani!");
-    navigate({ to: "/home" });
+    toast.success("Account created — check your email");
+    navigate({ to: "/verify-email", search: { email: parsed.data.email } });
   };
 
   return (

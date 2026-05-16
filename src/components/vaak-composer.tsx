@@ -1,9 +1,17 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, X, Sparkles, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
+import { improveDraft } from "@/lib/ai.functions";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Avatar } from "./avatar";
 
 const MAX = 280;
@@ -33,8 +41,28 @@ export function VaakComposer({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
+  const aiImprove = useServerFn(improveDraft);
+
+  const runAi = async (mode: "improve" | "expand" | "shorten") => {
+    const text = content.trim();
+    if (!text) {
+      toast.error("Write something first");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const { text: out } = await aiImprove({ data: { text, mode } });
+      setContent(out);
+      toast.success("Updated with AI");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const onPickFile = (f: File) => {
     if (!f.type.startsWith("image/")) {
@@ -159,13 +187,31 @@ export function VaakComposer({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              disabled={busy}
+              disabled={busy || aiBusy}
               className="rounded-full p-2 text-pu transition-colors hover:bg-pu/10 disabled:opacity-40"
               title="Add image"
               aria-label="Add image"
             >
               <ImagePlus className="h-4 w-4" />
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  disabled={busy || aiBusy}
+                  className="rounded-full p-2 text-pu transition-colors hover:bg-pu/10 disabled:opacity-40"
+                  title="Improve with AI"
+                  aria-label="Improve with AI"
+                >
+                  {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-40">
+                <DropdownMenuItem onClick={() => runAi("improve")}>✨ Improve</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runAi("expand")}>📝 Expand</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runAi("shorten")}>✂️ Shorten</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <span className={`text-xs tabular-nums ${ringColor}`}>
               {content.length}/{MAX}
             </span>
