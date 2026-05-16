@@ -187,13 +187,31 @@ export function VaakComposer({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              disabled={busy}
+              disabled={busy || aiBusy}
               className="rounded-full p-2 text-pu transition-colors hover:bg-pu/10 disabled:opacity-40"
               title="Add image"
               aria-label="Add image"
             >
               <ImagePlus className="h-4 w-4" />
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  disabled={busy || aiBusy}
+                  className="rounded-full p-2 text-pu transition-colors hover:bg-pu/10 disabled:opacity-40"
+                  title="Improve with AI"
+                  aria-label="Improve with AI"
+                >
+                  {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-40">
+                <DropdownMenuItem onClick={() => runAi("improve")}>✨ Improve</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runAi("expand")}>📝 Expand</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => runAi("shorten")}>✂️ Shorten</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <span className={`text-xs tabular-nums ${ringColor}`}>
               {content.length}/{MAX}
             </span>
