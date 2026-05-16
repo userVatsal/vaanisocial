@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
         content:
           "A social platform built for 1.4 billion Indians and the global diaspora. 22 languages. AI-first. Culturally rooted. Download vaani for iOS and Android.",
       },
-      { property: "og:title", content: "vaani — India's voice, finally at home" },
+      { property: "og:title", content: "vaani — The social platform for India and the world" },
       {
         property: "og:description",
         content:
