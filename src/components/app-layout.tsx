@@ -106,11 +106,53 @@ function NavItem({
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useSession();
   const { data: me } = useMyProfile();
   const { data: unread } = useUnreadCount();
+  const { data: dmUnread } = useDmUnread();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [composerOpen, setComposerOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Realtime: live notifications + DM badge
+  useEffect(() => {
+    if (!user) return;
+    const notifCh = supabase
+      .channel(`notif-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${user.id}` },
+        (payload) => {
+          qc.invalidateQueries({ queryKey: ["notifications-unread"] });
+          qc.invalidateQueries({ queryKey: ["notifications"] });
+          const t = (payload.new as { type?: string })?.type;
+          toast(
+            t === "follow" ? "New follower" :
+            t === "like" ? "Someone liked your post" :
+            t === "reply" ? "New reply" :
+            t === "repost" ? "Someone reposted you" :
+            t === "mention" ? "You were mentioned" : "New notification"
+          );
+        },
+      )
+      .subscribe();
+    const msgCh = supabase
+      .channel(`msg-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          const m = payload.new as { sender_id?: string };
+          if (m.sender_id && m.sender_id !== user.id) {
+            qc.invalidateQueries({ queryKey: ["dm-unread-total"] });
+            qc.invalidateQueries({ queryKey: ["conversations"] });
+          }
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(notifCh); supabase.removeChannel(msgCh); };
+  }, [user, qc]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -121,6 +163,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
     if (to === "/profile" && me) return pathname === `/profile/${me.username}`;
     return pathname === to || pathname.startsWith(to + "/");
   };
+
+  const badgeFor = (to: string) =>
+    to === "/notifications" ? unread :
+    to === "/messages" ? dmUnread : undefined;
 
   const profileTo = me ? `/profile/${me.username}` : "/profile";
 
