@@ -686,52 +686,6 @@ function CyclingMiniPosts() {
   );
 }
 
-const MARQUEE_LANGS = [
-  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
-  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
-  "संस्कृत", "कोंकणी", "मैथिली", "डोगरी", "मणिपुरी", "नेपाली",
-  "सिन्धी", "बोडो", "संथाली", "कश्मीरी",
-];
-
-function LanguageMarquee() {
-  const row = [...MARQUEE_LANGS, ...MARQUEE_LANGS];
-  return (
-    <div className="relative mt-12 overflow-hidden">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-page to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-page to-transparent" />
-      <div className="flex w-max gap-3 animate-[marquee_45s_linear_infinite]">
-        {row.map((lang, i) => (
-          <span
-            key={i}
-            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
-          >
-            {lang}
-          </span>
-        ))}
-      </div>
-      <div className="mt-3 flex w-max gap-3 animate-[marqueeReverse_55s_linear_infinite]">
-        {row.map((lang, i) => (
-          <span
-            key={i}
-            className="shrink-0 rounded-2xl border border-g2 bg-white px-6 py-4 font-serif text-2xl text-t1 transition-colors hover:border-pu/40 hover:text-pu"
-          >
-            {lang}
-          </span>
-        ))}
-      </div>
-      <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        @keyframes marqueeReverse {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0); }
-        }
-      `}</style>
-    </div>
-  );
-}
 
 function Reveal({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
