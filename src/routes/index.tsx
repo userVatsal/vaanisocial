@@ -8,8 +8,10 @@ import {
   Users,
   Sparkles,
   Rocket,
-  Languages,
-  ShieldCheck,
+  GraduationCap,
+  Code2,
+  Globe2,
+  PenLine,
   Apple,
   Smartphone,
   Check,
@@ -18,9 +20,7 @@ import {
 } from "lucide-react";
 
 const FLOATING_LANGS = [
-  "हिन्दी", "தமிழ்", "తెలుగు", "বাংলা", "मराठी", "ಕನ್ನಡ",
-  "ਪੰਜਾਬੀ", "മലയാളം", "ગુજરાતી", "ଓଡ଼ିଆ", "অসমীয়া", "اردو",
-  "संस्कृत", "वाणी", "Bharat", "भारत",
+  "हिन्दी", "தமிழ்", "বাংলা", "मराठी", "ಕನ್ನಡ", "ગુજરાતી", "वाणी", "भारत",
 ];
 
 export const Route = createFileRoute("/")({
