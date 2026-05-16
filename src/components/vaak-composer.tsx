@@ -41,8 +41,28 @@ export function VaakComposer({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
+  const aiImprove = useServerFn(improveDraft);
+
+  const runAi = async (mode: "improve" | "expand" | "shorten") => {
+    const text = content.trim();
+    if (!text) {
+      toast.error("Write something first");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const { text: out } = await aiImprove({ data: { text, mode } });
+      setContent(out);
+      toast.success("Updated with AI");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const onPickFile = (f: File) => {
     if (!f.type.startsWith("image/")) {
