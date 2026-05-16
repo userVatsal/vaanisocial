@@ -30,6 +30,7 @@ import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppBookmarksRouteImport } from './routes/_app/bookmarks'
 import { Route as AppSabhasIndexRouteImport } from './routes/_app/sabhas.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile.index'
+import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.index'
 import { Route as AppLaunchpadIndexRouteImport } from './routes/_app/launchpad.index'
 import { Route as AppCommunitiesIndexRouteImport } from './routes/_app/communities.index'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app/agents.index'
@@ -37,6 +38,7 @@ import { Route as AppVaakIdRouteImport } from './routes/_app/vaak.$id'
 import { Route as AppSabhasSlugRouteImport } from './routes/_app/sabhas.$slug'
 import { Route as AppProfileUsernameRouteImport } from './routes/_app/profile.$username'
 import { Route as AppPostIdRouteImport } from './routes/_app/post.$id'
+import { Route as AppMessagesIdRouteImport } from './routes/_app/messages.$id'
 import { Route as AppLaunchpadSlugRouteImport } from './routes/_app/launchpad.$slug'
 import { Route as AppCommunitiesSlugRouteImport } from './routes/_app/communities.$slug'
 import { Route as AppAgentsHandleRouteImport } from './routes/_app/agents.$handle'
@@ -151,6 +153,11 @@ const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
   path: '/profile/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMessagesIndexRoute = AppMessagesIndexRouteImport.update({
+  id: '/messages/',
+  path: '/messages/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLaunchpadIndexRoute = AppLaunchpadIndexRouteImport.update({
   id: '/launchpad/',
   path: '/launchpad/',
@@ -184,6 +191,11 @@ const AppProfileUsernameRoute = AppProfileUsernameRouteImport.update({
 const AppPostIdRoute = AppPostIdRouteImport.update({
   id: '/post/$id',
   path: '/post/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMessagesIdRoute = AppMessagesIdRouteImport.update({
+  id: '/messages/$id',
+  path: '/messages/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLaunchpadSlugRoute = AppLaunchpadSlugRouteImport.update({
@@ -258,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
+  '/messages/$id': typeof AppMessagesIdRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -265,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/agents/': typeof AppAgentsIndexRoute
   '/communities/': typeof AppCommunitiesIndexRoute
   '/launchpad/': typeof AppLaunchpadIndexRoute
+  '/messages/': typeof AppMessagesIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/sabhas/': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -296,6 +310,7 @@ export interface FileRoutesByTo {
   '/agents/$handle': typeof AppAgentsHandleRoute
   '/communities/$slug': typeof AppCommunitiesSlugRoute
   '/launchpad/$slug': typeof AppLaunchpadSlugRoute
+  '/messages/$id': typeof AppMessagesIdRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -303,6 +318,7 @@ export interface FileRoutesByTo {
   '/agents': typeof AppAgentsIndexRoute
   '/communities': typeof AppCommunitiesIndexRoute
   '/launchpad': typeof AppLaunchpadIndexRoute
+  '/messages': typeof AppMessagesIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/sabhas': typeof AppSabhasIndexRoute
   '/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -336,6 +352,7 @@ export interface FileRoutesById {
   '/_app/agents/$handle': typeof AppAgentsHandleRoute
   '/_app/communities/$slug': typeof AppCommunitiesSlugRoute
   '/_app/launchpad/$slug': typeof AppLaunchpadSlugRoute
+  '/_app/messages/$id': typeof AppMessagesIdRoute
   '/_app/post/$id': typeof AppPostIdRoute
   '/_app/profile/$username': typeof AppProfileUsernameRouteWithChildren
   '/_app/sabhas/$slug': typeof AppSabhasSlugRoute
@@ -343,6 +360,7 @@ export interface FileRoutesById {
   '/_app/agents/': typeof AppAgentsIndexRoute
   '/_app/communities/': typeof AppCommunitiesIndexRoute
   '/_app/launchpad/': typeof AppLaunchpadIndexRoute
+  '/_app/messages/': typeof AppMessagesIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/sabhas/': typeof AppSabhasIndexRoute
   '/_app/profile/$username/followers': typeof AppProfileUsernameFollowersRoute
@@ -376,6 +394,7 @@ export interface FileRouteTypes {
     | '/agents/$handle'
     | '/communities/$slug'
     | '/launchpad/$slug'
+    | '/messages/$id'
     | '/post/$id'
     | '/profile/$username'
     | '/sabhas/$slug'
@@ -383,6 +402,7 @@ export interface FileRouteTypes {
     | '/agents/'
     | '/communities/'
     | '/launchpad/'
+    | '/messages/'
     | '/profile/'
     | '/sabhas/'
     | '/profile/$username/followers'
@@ -414,6 +434,7 @@ export interface FileRouteTypes {
     | '/agents/$handle'
     | '/communities/$slug'
     | '/launchpad/$slug'
+    | '/messages/$id'
     | '/post/$id'
     | '/profile/$username'
     | '/sabhas/$slug'
@@ -421,6 +442,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/communities'
     | '/launchpad'
+    | '/messages'
     | '/profile'
     | '/sabhas'
     | '/profile/$username/followers'
@@ -453,6 +475,7 @@ export interface FileRouteTypes {
     | '/_app/agents/$handle'
     | '/_app/communities/$slug'
     | '/_app/launchpad/$slug'
+    | '/_app/messages/$id'
     | '/_app/post/$id'
     | '/_app/profile/$username'
     | '/_app/sabhas/$slug'
@@ -460,6 +483,7 @@ export interface FileRouteTypes {
     | '/_app/agents/'
     | '/_app/communities/'
     | '/_app/launchpad/'
+    | '/_app/messages/'
     | '/_app/profile/'
     | '/_app/sabhas/'
     | '/_app/profile/$username/followers'
@@ -638,6 +662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/messages/': {
+      id: '/_app/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AppMessagesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/launchpad/': {
       id: '/_app/launchpad/'
       path: '/launchpad'
@@ -685,6 +716,13 @@ declare module '@tanstack/react-router' {
       path: '/post/$id'
       fullPath: '/post/$id'
       preLoaderRoute: typeof AppPostIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messages/$id': {
+      id: '/_app/messages/$id'
+      path: '/messages/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof AppMessagesIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/launchpad/$slug': {
@@ -777,6 +815,7 @@ interface AppRouteChildren {
   AppAgentsHandleRoute: typeof AppAgentsHandleRoute
   AppCommunitiesSlugRoute: typeof AppCommunitiesSlugRoute
   AppLaunchpadSlugRoute: typeof AppLaunchpadSlugRoute
+  AppMessagesIdRoute: typeof AppMessagesIdRoute
   AppPostIdRoute: typeof AppPostIdRoute
   AppProfileUsernameRoute: typeof AppProfileUsernameRouteWithChildren
   AppSabhasSlugRoute: typeof AppSabhasSlugRoute
@@ -784,6 +823,7 @@ interface AppRouteChildren {
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
   AppCommunitiesIndexRoute: typeof AppCommunitiesIndexRoute
   AppLaunchpadIndexRoute: typeof AppLaunchpadIndexRoute
+  AppMessagesIndexRoute: typeof AppMessagesIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSabhasIndexRoute: typeof AppSabhasIndexRoute
 }
@@ -799,6 +839,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAgentsHandleRoute: AppAgentsHandleRoute,
   AppCommunitiesSlugRoute: AppCommunitiesSlugRoute,
   AppLaunchpadSlugRoute: AppLaunchpadSlugRoute,
+  AppMessagesIdRoute: AppMessagesIdRoute,
   AppPostIdRoute: AppPostIdRoute,
   AppProfileUsernameRoute: AppProfileUsernameRouteWithChildren,
   AppSabhasSlugRoute: AppSabhasSlugRoute,
@@ -806,6 +847,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAgentsIndexRoute: AppAgentsIndexRoute,
   AppCommunitiesIndexRoute: AppCommunitiesIndexRoute,
   AppLaunchpadIndexRoute: AppLaunchpadIndexRoute,
+  AppMessagesIndexRoute: AppMessagesIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSabhasIndexRoute: AppSabhasIndexRoute,
 }
