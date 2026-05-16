@@ -492,9 +492,7 @@ function HeroSection() {
             transition: "transform 0.3s ease-out",
           }}
         >
-          <RotatingHeadline />
-          <br />
-          <em className="italic">finally at home.</em>
+          The social platform for India, Indians, and the world.
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
           The social platform built for India, Indians, and the world.
