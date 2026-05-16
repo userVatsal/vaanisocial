@@ -99,7 +99,7 @@ function HashtagPage() {
       ) : (
         <ul className="divide-y divide-g2">
           {vaaks.map((v) => (
-            <VaakCard key={v.id} vaak={v} invalidateKeys={[["hashtag", tagLower, user?.id ?? null]]} />
+            <VaakCard key={v.id} vaak={v} invalidateKeys={[["hashtag", tagLower, user?.id ?? undefined]]} />
           ))}
         </ul>
       )}
