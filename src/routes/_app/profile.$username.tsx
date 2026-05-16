@@ -10,6 +10,7 @@ import { fetchUserVaaks } from "@/lib/vaaks";
 import { Avatar } from "@/components/avatar";
 import { VaakCard } from "@/components/vaak-card";
 import { FollowButton } from "@/components/follow-button";
+import { ProfileActions } from "@/components/profile-actions";
 
 export const Route = createFileRoute("/_app/profile/$username")({
   head: ({ params }) => ({
@@ -163,7 +164,10 @@ function ProfileHeader({
             </button>
           )
         ) : (
-          <FollowButton targetId={profile.id} />
+          <div className="flex items-center gap-2">
+            <FollowButton targetId={profile.id} />
+            <ProfileActions profileId={profile.id} />
+          </div>
         )}
       </div>
 
