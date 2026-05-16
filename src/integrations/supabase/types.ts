@@ -421,6 +421,7 @@ export type Database = {
           created_at: string
           edited_at: string | null
           id: string
+          image_url: string | null
           reply_to: string | null
           sabha_id: string | null
           user_id: string
@@ -431,6 +432,7 @@ export type Database = {
           created_at?: string
           edited_at?: string | null
           id?: string
+          image_url?: string | null
           reply_to?: string | null
           sabha_id?: string | null
           user_id: string
@@ -441,6 +443,7 @@ export type Database = {
           created_at?: string
           edited_at?: string | null
           id?: string
+          image_url?: string | null
           reply_to?: string | null
           sabha_id?: string | null
           user_id?: string
@@ -484,6 +487,7 @@ export type Database = {
           id: string
           is_verified: boolean
           name: string
+          onboarded_at: string | null
           pro_until: string | null
           theme_color: string | null
           theme_gradient: string | null
@@ -496,6 +500,7 @@ export type Database = {
           id: string
           is_verified?: boolean
           name: string
+          onboarded_at?: string | null
           pro_until?: string | null
           theme_color?: string | null
           theme_gradient?: string | null
@@ -508,6 +513,7 @@ export type Database = {
           id?: string
           is_verified?: boolean
           name?: string
+          onboarded_at?: string | null
           pro_until?: string | null
           theme_color?: string | null
           theme_gradient?: string | null

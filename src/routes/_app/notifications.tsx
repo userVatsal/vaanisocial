@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { formatDistanceToNow } from "date-fns";
-import { Heart, MessageCircle, Repeat2, UserPlus } from "lucide-react";
+import { AtSign, Heart, MessageCircle, Repeat2, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { Avatar } from "@/components/avatar";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_app/notifications")({
 
 type Notif = {
   id: string;
-  type: "follow" | "like" | "reply" | "repost";
+  type: "follow" | "like" | "reply" | "repost" | "mention";
   post_id: string | null;
   read_at: string | null;
   created_at: string;
@@ -74,14 +74,20 @@ function NotificationsPage() {
 }
 
 function NotifRow({ n }: { n: Notif }) {
-  const Icon = n.type === "follow" ? UserPlus : n.type === "like" ? Heart : n.type === "reply" ? MessageCircle : Repeat2;
+  const Icon =
+    n.type === "follow" ? UserPlus
+      : n.type === "like" ? Heart
+        : n.type === "reply" ? MessageCircle
+          : n.type === "mention" ? AtSign
+            : Repeat2;
   const color = n.type === "like" ? "text-rose-500" : "text-pu";
 
   const verb =
     n.type === "follow" ? "followed you"
       : n.type === "like" ? "liked your post"
         : n.type === "reply" ? "replied to your post"
-          : "reposted your post";
+          : n.type === "mention" ? "mentioned you in a post"
+            : "reposted your post";
 
   const href = n.type === "follow"
     ? (n.actor ? `/profile/${n.actor.username}` : "#")

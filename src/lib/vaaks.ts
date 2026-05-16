@@ -8,6 +8,7 @@ type RawPost = {
   user_id: string;
   reply_to: string | null;
   sabha_id: string | null;
+  image_url: string | null;
   author: { username: string; name: string; avatar_url: string | null } | null;
   sabha: { slug: string; name: string } | null;
 };
@@ -55,6 +56,7 @@ export async function hydrateVaaks(
     user_id: p.user_id,
     reply_to: p.reply_to,
     sabha_id: p.sabha_id,
+    image_url: p.image_url,
     author: p.author,
     sabha: p.sabha,
     likes: likeCounts.get(p.id) ?? 0,
@@ -67,7 +69,7 @@ export async function hydrateVaaks(
 }
 
 const POST_SELECT = `
-  id, content, created_at, user_id, reply_to, sabha_id,
+  id, content, created_at, user_id, reply_to, sabha_id, image_url,
   author:profiles!posts_user_id_fkey(username, name, avatar_url),
   sabha:sabhas(slug, name)
 `;

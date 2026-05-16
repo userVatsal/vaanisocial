@@ -24,6 +24,7 @@ import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppPricingRouteImport } from './routes/_app/pricing'
+import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
 import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppBookmarksRouteImport } from './routes/_app/bookmarks'
@@ -118,6 +119,11 @@ const AppSearchRoute = AppSearchRouteImport.update({
 const AppPricingRoute = AppPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOnboardingRoute = AppOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
@@ -243,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/bookmarks': typeof AppBookmarksRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
+  '/onboarding': typeof AppOnboardingRoute
   '/pricing': typeof AppPricingRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/bookmarks': typeof AppBookmarksRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
+  '/onboarding': typeof AppOnboardingRoute
   '/pricing': typeof AppPricingRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/_app/bookmarks': typeof AppBookmarksRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/pricing': typeof AppPricingRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -358,6 +367,7 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/home'
     | '/notifications'
+    | '/onboarding'
     | '/pricing'
     | '/search'
     | '/settings'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/home'
     | '/notifications'
+    | '/onboarding'
     | '/pricing'
     | '/search'
     | '/settings'
@@ -433,6 +444,7 @@ export interface FileRouteTypes {
     | '/_app/bookmarks'
     | '/_app/home'
     | '/_app/notifications'
+    | '/_app/onboarding'
     | '/_app/pricing'
     | '/_app/search'
     | '/_app/settings'
@@ -582,6 +594,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof AppPricingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/onboarding': {
+      id: '/_app/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/notifications': {
@@ -751,6 +770,7 @@ interface AppRouteChildren {
   AppBookmarksRoute: typeof AppBookmarksRoute
   AppHomeRoute: typeof AppHomeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppOnboardingRoute: typeof AppOnboardingRoute
   AppPricingRoute: typeof AppPricingRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -772,6 +792,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBookmarksRoute: AppBookmarksRoute,
   AppHomeRoute: AppHomeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppOnboardingRoute: AppOnboardingRoute,
   AppPricingRoute: AppPricingRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
