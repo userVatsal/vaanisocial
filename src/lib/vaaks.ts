@@ -180,3 +180,17 @@ export async function fetchCommunityFeed(sabhaId: string, currentUserId: string 
     .limit(50);
   return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
 }
+
+export async function fetchHashtagFeed(tag: string, currentUserId: string | null) {
+  // Match '#tag' as a whole word (case-insensitive) using ILIKE with word boundaries via spaces/start
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .ilike("content", `%#${tag}%`)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  // Filter precisely client-side to avoid #foobar matching #foo
+  const re = new RegExp(`(^|[^a-zA-Z0-9_])#${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-zA-Z0-9_])`, "i");
+  const filtered = ((data as RawPost[]) ?? []).filter((p) => re.test(p.content));
+  return hydrateVaaks(filtered, currentUserId);
+}
