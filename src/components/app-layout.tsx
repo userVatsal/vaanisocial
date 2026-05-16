@@ -1,10 +1,11 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X } from "lucide-react";
+import { Home, Users, User as UserIcon, PenSquare, LogOut, Bell, Search, Settings, Rocket, Bot, Sparkles, Bookmark, Menu, X, MessageSquare } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar } from "./avatar";
 import { ComposerDialog } from "./composer-dialog";
 
@@ -14,6 +15,7 @@ const nav = [
   { to: "/communities", label: "Communities", icon: Users },
   { to: "/launchpad", label: "Launch Pad", icon: Rocket },
   { to: "/agents", label: "AI Agents", icon: Bot },
+  { to: "/messages", label: "Messages", icon: MessageSquare },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { to: "/profile", label: "Profile", icon: UserIcon },
