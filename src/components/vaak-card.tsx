@@ -16,6 +16,7 @@ export type FeedVaak = {
   user_id: string;
   reply_to: string | null;
   sabha_id: string | null;
+  image_url: string | null;
   author: { username: string; name: string; avatar_url: string | null } | null;
   sabha: { slug: string; name: string } | null;
   likes: number;
@@ -25,6 +26,29 @@ export type FeedVaak = {
   reposted: boolean;
   reposted_by?: { username: string; name: string } | null;
 };
+
+// Linkify @mentions in post content. Splits on @username tokens and renders
+// the matched usernames as links to /profile/$username.
+function renderContent(text: string) {
+  const parts = text.split(/(@[a-zA-Z0-9_]{3,20})/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("@") && /^@[a-zA-Z0-9_]{3,20}$/.test(part)) {
+      const username = part.slice(1).toLowerCase();
+      return (
+        <Link
+          key={i}
+          to="/profile/$username"
+          params={{ username }}
+          onClick={(e) => e.stopPropagation()}
+          className="text-pu hover:underline"
+        >
+          {part}
+        </Link>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
 
 function timeAgo(iso: string) {
   try {
@@ -161,8 +185,19 @@ export function VaakCard({
             )}
           </div>
           <p className="mt-1 whitespace-pre-wrap break-words text-[15.5px] leading-snug text-t1">
-            {vaak.content}
+            {renderContent(vaak.content)}
           </p>
+          {vaak.image_url && (
+            <div className="mt-3 overflow-hidden rounded-2xl border border-g2">
+              <img
+                src={vaak.image_url}
+                alt="Post attachment"
+                loading="lazy"
+                className="max-h-[520px] w-full object-cover"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          )}
           <div className="mt-3 flex items-center gap-1 text-t2">
             <ActionButton
               icon={MessageCircle}
