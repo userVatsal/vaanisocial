@@ -29,13 +29,13 @@ const FLOATING_LANGS = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "vaani — India's voice, finally at home" },
+      { title: "vaani — The social platform for India and the world" },
       {
         name: "description",
         content:
           "A social platform built for 1.4 billion Indians and the global diaspora. 22 languages. AI-first. Culturally rooted. Download vaani for iOS and Android.",
       },
-      { property: "og:title", content: "vaani — India's voice, finally at home" },
+      { property: "og:title", content: "vaani — The social platform for India and the world" },
       {
         property: "og:description",
         content:
@@ -492,13 +492,10 @@ function HeroSection() {
             transition: "transform 0.3s ease-out",
           }}
         >
-          <RotatingHeadline />
-          <br />
-          <em className="italic">finally at home.</em>
+          The social platform for India, Indians, and the world.
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
-          Built for Bharat &mdash; in Bharat. Text-first, community-led, and
-          quietly designed for the next generation of Indian voices online.
+          Text-first, community-led, and designed for the next generation of Indian voices — at home and abroad.
         </p>
         <div className="mt-10 flex flex-col items-center gap-4">
           <Link
