@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Sparkles, Check } from "lucide-react";
+import { Sparkles, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
@@ -25,6 +25,7 @@ type Suggested = {
 function Onboarding() {
   const { user } = useSession();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
@@ -83,7 +84,7 @@ function Onboarding() {
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })
       .eq("id", user.id);
-    setSaving(false);
+    queryClient.setQueryData(["onboarded", user.id], true);
     toast.success("Welcome to vaani 🎉");
     navigate({ to: "/home" });
   };
@@ -95,6 +96,7 @@ function Onboarding() {
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })
       .eq("id", user.id);
+    queryClient.setQueryData(["onboarded", user.id], true);
     navigate({ to: "/home" });
   };
 
@@ -103,6 +105,14 @@ function Onboarding() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:px-5 md:py-12">
+      {saving && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-g2 bg-white px-6 py-5 shadow-soft">
+            <Loader2 className="h-6 w-6 animate-spin text-pu" />
+            <p className="text-sm text-t2">Setting up your feed…</p>
+          </div>
+        </div>
+      )}
       <div className="text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-g2 bg-white px-3 py-1 text-xs font-medium text-pu">
           <Sparkles className="h-3.5 w-3.5" /> Welcome
