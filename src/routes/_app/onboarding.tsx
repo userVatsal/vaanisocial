@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Sparkles, Check } from "lucide-react";
+import { Sparkles, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
@@ -25,6 +25,7 @@ type Suggested = {
 function Onboarding() {
   const { user } = useSession();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
@@ -83,7 +84,7 @@ function Onboarding() {
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })
       .eq("id", user.id);
-    setSaving(false);
+    queryClient.setQueryData(["onboarded", user.id], true);
     toast.success("Welcome to vaani 🎉");
     navigate({ to: "/home" });
   };
@@ -95,6 +96,7 @@ function Onboarding() {
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })
       .eq("id", user.id);
+    queryClient.setQueryData(["onboarded", user.id], true);
     navigate({ to: "/home" });
   };
 
