@@ -105,6 +105,14 @@ function Onboarding() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:px-5 md:py-12">
+      {saving && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-g2 bg-white px-6 py-5 shadow-soft">
+            <Loader2 className="h-6 w-6 animate-spin text-pu" />
+            <p className="text-sm text-t2">Setting up your feed…</p>
+          </div>
+        </div>
+      )}
       <div className="text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-g2 bg-white px-3 py-1 text-xs font-medium text-pu">
           <Sparkles className="h-3.5 w-3.5" /> Welcome
