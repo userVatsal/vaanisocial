@@ -35,12 +35,38 @@ async function resolveOrCreateCustomer(
   return created.id;
 }
 
+const ALLOWED_RETURN_ORIGINS = new Set([
+  "https://vaani.life",
+  "https://www.vaani.life",
+  "https://vaanisocial.lovable.app",
+]);
+
+function assertAllowedReturnUrl(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Invalid returnUrl");
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error("Invalid returnUrl");
+  }
+  if (
+    ALLOWED_RETURN_ORIGINS.has(url.origin) ||
+    /\.lovable\.app$/.test(url.hostname) ||
+    url.hostname === "localhost"
+  ) {
+    return url.toString();
+  }
+  throw new Error("returnUrl not allowed");
+}
+
 export const createCheckoutSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
     (data: {
       priceId: string;
       customerEmail?: string;
-      userId?: string;
       returnUrl: string;
       environment: StripeEnv;
     }) => {
@@ -48,7 +74,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       return data;
     },
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const returnUrl = assertAllowedReturnUrl(data.returnUrl);
     const stripe = createStripeClient(data.environment);
 
     const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
@@ -56,25 +84,20 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     const stripePrice = prices.data[0];
     const isRecurring = stripePrice.type === "recurring";
 
-    const customerId =
-      data.customerEmail || data.userId
-        ? await resolveOrCreateCustomer(stripe, {
-            email: data.customerEmail,
-            userId: data.userId,
-          })
-        : undefined;
+    const customerId = await resolveOrCreateCustomer(stripe, {
+      email: data.customerEmail,
+      userId,
+    });
 
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: isRecurring ? "subscription" : "payment",
       ui_mode: "embedded_page",
-      return_url: data.returnUrl,
-      ...(customerId && { customer: customerId }),
-      ...(data.userId && {
-        metadata: { userId: data.userId, price_id: data.priceId },
-        ...(isRecurring && {
-          subscription_data: { metadata: { userId: data.userId, price_id: data.priceId } },
-        }),
+      return_url: returnUrl,
+      customer: customerId,
+      metadata: { userId, price_id: data.priceId },
+      ...(isRecurring && {
+        subscription_data: { metadata: { userId, price_id: data.priceId } },
       }),
       managed_payments: { enabled: true },
     } as any);
