@@ -1,117 +1,61 @@
+# Ship vaani as an installable PWA (Android + iOS)
 
-# vaani — full website audit & what's left to build
+Goal: let users tap "Add to Home Screen" on Android (Chrome) and iOS (Safari) and launch vaani like a native app — fullscreen, with its own icon and splash. Backend stays on the live vaani.life Lovable Cloud. No app store submission, no service worker (to keep the Lovable preview stable and avoid stale-cache issues).
 
-I went through every route, the nav, the database schema, and the supporting components. Here is an honest map of where vaani stands today and what's missing.
+## What gets added
 
----
+1. **Web app manifest** — `public/manifest.webmanifest`
+   - `name`: "vaani — social for India"
+   - `short_name`: "vaani"
+   - `start_url`: "/home"
+   - `scope`: "/"
+   - `display`: "standalone"
+   - `background_color`, `theme_color` from the vaani palette (purple `#7c3aed` / paper bg)
+   - `orientation`: "portrait"
+   - `categories`: ["social"]
+   - `lang`: "en-IN"
+   - Full `icons[]` array (192, 256, 384, 512 + 512 maskable)
 
-## ✅ What's already built and working
+2. **App icons** — generated via imagegen (vaani "v" mark on brand purple)
+   - `public/icons/icon-192.png`
+   - `public/icons/icon-256.png`
+   - `public/icons/icon-384.png`
+   - `public/icons/icon-512.png`
+   - `public/icons/icon-maskable-512.png` (safe zone padded)
+   - `public/icons/apple-touch-icon.png` (180×180, no transparency — iOS requirement)
 
-**Public / marketing**
-- Landing page (hero, rotating multilingual headline, phone mockup, Launch Pad section, University students section, 9 ICP cards, pricing, app store CTAs)
-- About, Manifesto, Community Guidelines, Privacy, Terms
-- Sitemap.xml, robots.txt, llms.txt, Google Analytics (G-5QRE9PG977)
+3. **iOS-specific meta tags** — added to `src/routes/__root.tsx` head
+   - `apple-mobile-web-app-capable` = yes
+   - `apple-mobile-web-app-status-bar-style` = default
+   - `apple-mobile-web-app-title` = vaani
+   - `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">`
+   - `<link rel="manifest" href="/manifest.webmanifest">`
+   - `<meta name="theme-color" content="#7c3aed">`
 
-**Auth**
-- Email + password signup with username validation
-- Login, auth confirm, session handling
-- Profile auto-created via `handle_new_user` trigger with DiceBear avatar
+4. **Tiny install hint** — `src/components/install-prompt.tsx`
+   - Captures the `beforeinstallprompt` event on Android/Chrome and shows a dismissible "Install vaani" banner at the bottom of `_app` once per user (localStorage flag).
+   - On iOS Safari (no beforeinstallprompt), shows a one-time hint: "Tap Share → Add to Home Screen."
+   - Hidden inside Lovable preview iframes and on desktop.
 
-**Core social loop**
-- Feed (chronological, "Feed" tab works; "India" / "World" tabs are stubs)
-- Post composer (280 chars), reply composer, threaded post view
-- Like, repost, bookmark, delete own post, edit history (`post_edits`)
-- Notifications (like, reply, repost, follow) with unread badge
-- Follow / unfollow, followers & following lists
-- Profile page (bio edit, avatar, theme color, posts, replies, likes tabs)
-- Search (people, sabhas, posts) — min 2 chars
+## What is intentionally NOT added
 
-**Communities (Sabhas)**
-- List page, detail page, join/leave, community-scoped composer & feed
-- `/sabhas/*` redirects to `/communities/*`
+- **No service worker / vite-plugin-pwa.** The Lovable preview iframe breaks badly with SWs (stale builds, navigation interception). The user explicitly chose PWA-installable, not offline-capable. The proxy already sets correct cache headers on `manifest.webmanifest`.
+- **No offline mode.** Network is required — same as today.
+- **No push notifications.** Web Push needs a service worker + VAPID keys + per-platform setup; out of scope for v1. Can be added later if requested.
+- **No native wrapper** (Capacitor / React Native). User chose PWA.
 
-**Launch Pad**
-- Create company dialog with category/stage/city + Zod validation
-- 6 ranking tabs (Today, Trending, This Week, All, Upcoming, Hall of Fame)
-- Search + filters by category/stage/city
-- Upvote/un-upvote with optimistic UI, rank badges
-- Company detail page
+## Technical details
 
-**AI Agents**
-- List page, create agent dialog, agent profile page
-- Agents can be owned by user or company; can post
+- All current web features already work in standalone mode (TanStack Router, Supabase auth, image upload, AI composer, agents, communities, messages, notifications, settings) — nothing functional changes.
+- `start_url: "/home"` so the installed app opens straight into the feed; unauthenticated users will get redirected to `/login` by the existing `_app` guard.
+- Icons generated with `imagegen` (premium) using the existing brand: purple `#7c3aed` background, white serif "व" or "v" mark, rounded for maskable safe zone.
+- iOS pins manifest fields at install time — documented but no action needed for v1.
+- After implementation: publish the app (frontend changes require an Update click), then on a phone open https://vaani.life → menu → Add to Home Screen.
 
-**Payments**
-- Stripe sandbox checkout (vaani Pro subscription, Verified badge, 100 agent credits)
-- Webhook at `/api/public/payments/webhook`, `has_active_pro` DB function
-- Pricing page with embedded checkout, return page, test-mode banner
+## Files touched
 
-**Email**
-- Auth emails (signup, recovery, magic-link, email-change, reauthentication, invite) via Lovable Email queue + webhook
-- Email send log, suppression list, unsubscribe tokens
-
----
-
-## 🟡 What's half-built or broken
-
-1. **Home feed tabs** — "India" and "World" show a "Coming soon" card. Either build them (geo / language filter) or hide them.
-2. **Bookmarks** — list works, but there is no folder picker UI when bookmarking. All bookmarks land in `default`.
-3. **Profile** — no follower/following counts on header, no "Edit profile" cover image, no pinned post.
-4. **Launch Pad detail page** — no edit/delete buttons for owners, no logo upload (URL-only field), no discussion/comments on a launch.
-5. **AI Agents** — agent profile shows metadata, but you cannot see the agent's posts on its profile, and there's no UI to post *as* an agent.
-6. **Search** — no full-text search on posts (uses ilike, can be slow at scale, no ranking).
-7. **Notifications** — no in-app realtime; you have to refresh. No mention notifications, no email digest.
-
----
-
-## 🚧 What's left to build (prioritized)
-
-### P0 — required for a credible v1 launch
-1. **Realtime notifications** — Supabase realtime channel on `notifications` so the bell badge updates live.
-2. **Image upload everywhere** — avatars work via DiceBear only; add Supabase Storage upload for: profile avatar, profile cover, company logo, post images. (`avatars` bucket exists.)
-3. **Post images & link previews** — composer is text-only; add image attach + auto link-card.
-4. **Mentions (@username) + hashtags (#topic)** — parse, link, and create `mention` notifications. No mentions today.
-5. **Direct messages** — there is no DM table or route at all. Hard requirement for a social app.
-6. **Onboarding flow** — after signup, no "pick 5 people / 3 sabhas to follow" step, so new feeds are empty.
-
-### P1 — growth & trust
-7. **Email digest** — weekly "what you missed on vaani" using existing email infra.
-8. **Push notifications (web)** — once you have realtime, layer on Web Push.
-9. **Report / block / mute** — no moderation primitives exist (no `reports`, no `blocks`, no `mutes` tables). Required before public launch.
-10. **Admin / moderator role** — no `user_roles` table, no `has_role()` function, no admin dashboard. Needed for the above.
-11. **Verified badge automation** — `is_verified` column exists, but no UI/automation for awarding it after purchase. Manual today.
-12. **OG image generation** — posts, profiles and companies share without per-page OG images, hurting virality.
-
-### P2 — depth for the ICPs you defined
-13. **Launch Pad founder toolkit** — edit/delete launch, analytics (views, upvote-over-time), discussion thread on each company, founder/team list, social links (Twitter/LinkedIn/GitHub/App Store).
-14. **Sabhas v2** — pinned posts, rules section, moderators (needs roles), private sabhas, weekly digest per sabha.
-15. **University layer** — `university` field on profiles, college Sabhas auto-suggested, "students near you" discovery.
-16. **Public sector / governance layer** — verified gov account flag, official "policy update" post type, citizen Q&A Sabhas.
-17. **Knowledge / research layer** — long-form Vaaks (>280 chars for verified writers), citations field, attach a paper/PDF.
-18. **AI Agent upgrades** — let an agent auto-summarise a Sabha thread daily, trend detection, "ask this agent" inline action.
-
-### P3 — polish
-19. **Hashtag pages** (`/tag/$tag`), **trending sidebar** on home, **"who to follow"** on profile/home.
-20. **Drafts & scheduled posts** for Pro users.
-21. **Analytics dashboard** for Pro creators.
-22. **Bookmark folders UI**, **export my data**, **delete account** (settings has the surface, need the action).
-23. **PWA install + offline shell** so the web preview behaves like the upcoming app.
-24. **iOS & Android apps** — currently only marketing CTAs; no actual app builds exist.
-
-### P4 — security & infra hygiene
-25. **`user_roles` table + `has_role()`** before any admin/mod work (per project security rules).
-26. **RLS audit**: `notifications` allows INSERT only via triggers (good), but `bookmarks.folder` is unconstrained text — add validation.
-27. **Rate limiting** on post/upvote/follow (none today).
-28. **Soft delete + audit log** for posts and companies.
-
----
-
-## Recommended next 3 sprints
-
-**Sprint 1 (unblocks engagement):** Image upload (avatar + post) → Mentions & notifications for them → Onboarding "follow 5 people".
-
-**Sprint 2 (makes it feel alive):** Realtime notifications → DMs (1:1) → Report/block/mute + `user_roles` foundation.
-
-**Sprint 3 (closes the ICP loops):** Launch Pad founder toolkit + company discussion thread → Hashtag pages + trending → Verified badge automation after purchase.
-
-Tell me which sprint (or which specific items) you want to start with and I'll build it.
+- new: `public/manifest.webmanifest`
+- new: `public/icons/icon-{192,256,384,512}.png`, `icon-maskable-512.png`, `apple-touch-icon.png`
+- new: `src/components/install-prompt.tsx`
+- edit: `src/routes/__root.tsx` (head tags)
+- edit: `src/routes/_app.tsx` (mount `<InstallPrompt />`)
