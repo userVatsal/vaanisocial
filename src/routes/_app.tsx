@@ -5,6 +5,7 @@ import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/app-layout";
 import { PageTransition } from "@/components/page-transition";
+import { InstallPrompt } from "@/components/install-prompt";
 
 export const Route = createFileRoute("/_app")({
   component: AppShell,
@@ -66,6 +67,7 @@ function AppShell() {
       <PageTransition>
         <Outlet />
       </PageTransition>
+      <InstallPrompt />
     </AppLayout>
   );
 }
