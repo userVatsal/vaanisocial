@@ -25,14 +25,34 @@ export const Route = createFileRoute("/terms")({
       <h2>4. Acceptable use</h2>
       <p>You agree to follow our <a href="/community-guidelines">Community Guidelines</a>. We may remove content or suspend accounts that violate them.</p>
       <h2>5. Service availability</h2>
-      <p>vaani is an early-stage product. The service is provided "as is" and may change, be paused or be discontinued without notice.</p>
+      <p>vaani is an early-stage product. The service is provided &ldquo;as is&rdquo; and may change, be paused or be discontinued without notice.</p>
       <h2>6. Liability</h2>
       <p>To the maximum extent permitted by law, vaani is not liable for indirect or consequential damages arising from your use of the platform.</p>
       <h2>7. Changes to these Terms</h2>
       <p>We may update these Terms from time to time. We will post the latest version on this page.</p>
-      <h2>8. Governing law</h2>
+
+      <h2>8. Governing law &amp; jurisdiction</h2>
       <p>These Terms are governed by the laws of India.</p>
-      <h2>9. Contact</h2>
+      <p>
+        If you are a consumer based in the <b>United Kingdom</b>, nothing in
+        these Terms removes or limits any rights you have under mandatory UK
+        consumer-protection law, and you may also bring proceedings in the
+        courts of your country of residence. If you are a consumer based in the
+        <b> European Economic Area</b>, the same principle applies under your
+        local mandatory EU consumer-protection law.
+      </p>
+
+      <h2>9. Dispute resolution</h2>
+      <p>
+        We&rsquo;ll try to resolve any dispute informally first. Please email{" "}
+        <a href="mailto:hello@vaani.life">hello@vaani.life</a> and give us a
+        reasonable opportunity to fix the issue. If we can&rsquo;t resolve it
+        within 30 days, the dispute will be referred to arbitration under the
+        rules then in force in the governing-law jurisdiction (or, where you
+        are a UK / EU consumer, the courts described above).
+      </p>
+
+      <h2>10. Contact</h2>
       <p>Questions? <a href="mailto:hello@vaani.life">hello@vaani.life</a></p>
     </MarketingPage>
   ),
