@@ -52,11 +52,6 @@ function Signup() {
     if (!/^[a-z0-9_]{3,20}$/.test(u)) { setUsernameStatus("invalid"); return; }
     setUsernameStatus("checking");
     const id = setTimeout(async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id", { head: true, count: "exact" })
-        .eq("username", u);
-      // `data` is null with head:true; rely on no error → use a separate query.
       const { count } = await supabase
         .from("profiles")
         .select("id", { head: true, count: "exact" })
@@ -64,7 +59,6 @@ function Signup() {
       // ignore stale results
       if (u !== form.username.trim().toLowerCase()) return;
       setUsernameStatus((count ?? 0) > 0 ? "taken" : "available");
-      void data;
     }, 400);
     return () => clearTimeout(id);
   }, [form.username]);
