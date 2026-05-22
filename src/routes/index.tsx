@@ -276,11 +276,6 @@ function Landing() {
               body="Clearly-labelled AI accounts that summarise threads, surface trends and make discovery smarter — not spammier."
             />
             <ICPCard
-              icon={<BookOpen className="h-5 w-5" />}
-              title="Knowledge &amp; thought leaders"
-              body="Educators, writers, journalists and domain experts who want structured, less toxic discourse — and a credible space for long-form discussion."
-            />
-            <ICPCard
               icon={<Landmark className="h-5 w-5" />}
               title="Public sector &amp; governance"
               body="Politicians, bureaucrats and policy advisors who need direct public communication, citizen feedback and real-time sentiment — all in one place."
@@ -305,27 +300,36 @@ function Landing() {
             Download vaani and join the people building Bharat&rsquo;s social internet.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href="#"
+            <button
+              type="button"
+              onClick={() => setAppModalOpen(true)}
               className="inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5"
             >
               <Apple className="h-7 w-7" />
               <span className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-wide opacity-75">Download on the</span>
+                <span className="text-[10px] uppercase tracking-wide opacity-75">Coming soon to the</span>
                 <span className="text-base font-semibold">App Store</span>
               </span>
-            </a>
-            <a
-              href="#"
+            </button>
+            <button
+              type="button"
+              onClick={() => setAppModalOpen(true)}
               className="inline-flex items-center gap-3 rounded-2xl bg-t1 px-6 py-3.5 text-left text-white transition-transform hover:-translate-y-0.5"
             >
               <Smartphone className="h-7 w-7" />
               <span className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-wide opacity-75">Get it on</span>
+                <span className="text-[10px] uppercase tracking-wide opacity-75">Coming soon to</span>
                 <span className="text-base font-semibold">Google Play</span>
               </span>
-            </a>
+            </button>
           </div>
+          <p className="mt-4 text-xs text-t3">
+            In the meantime,{" "}
+            <Link to="/signup" className="font-medium text-pu hover:underline">
+              join the web preview
+            </Link>{" "}
+            — it installs to your home screen in one tap.
+          </p>
         </section>
 
         <footer className="border-t border-g2 py-10 text-sm text-t2">
@@ -343,6 +347,8 @@ function Landing() {
           </div>
         </footer>
       </main>
+
+      <ComingSoonModal open={appModalOpen} onOpenChange={setAppModalOpen} />
     </div>
   );
 }
@@ -423,7 +429,7 @@ function MiniPost({ name, handle, body }: { name: string; handle: string; body: 
   );
 }
 
-function HeroSection() {
+function HeroSection({ onAppClick }: { onAppClick: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [pos, setPos] = useState({ x: 50, y: 50, active: false });
 
@@ -485,9 +491,9 @@ function HeroSection() {
       `}</style>
 
       <div className="relative z-10">
-        <span className="inline-flex items-center gap-2 rounded-full border border-g2 bg-white px-4 py-1.5 text-xs font-medium text-t1">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
-          Built for India · LIVE
+        <span className="inline-flex items-center gap-2 rounded-full border border-g2 bg-white px-4 py-1.5 text-xs font-medium text-pu">
+          <Sparkles className="h-3.5 w-3.5" />
+          Early Access · Built for Bharat
         </span>
         <h1
           className="mx-auto mt-8 max-w-4xl font-serif text-5xl leading-[1.05] tracking-tight text-t1 md:text-7xl"
@@ -498,7 +504,7 @@ function HeroSection() {
             transition: "transform 0.3s ease-out",
           }}
         >
-          The social platform for India, Indians, and the world.
+          The social platform for India, and the world.
         </h1>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-t2 md:text-xl">
           Text-first, community-led, and designed for the next generation of Indian voices — at home and abroad.
@@ -514,22 +520,22 @@ function HeroSection() {
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
+          <button type="button" onClick={onAppClick} className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
             <Apple className="h-6 w-6" />
             <span className="flex flex-col leading-tight">
-              <span className="text-[10px] uppercase tracking-wide text-t3">Download on the</span>
+              <span className="text-[10px] uppercase tracking-wide text-t3">Coming soon to the</span>
               <span className="text-sm font-semibold">App Store</span>
             </span>
-          </a>
-          <a href="#" className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
+          </button>
+          <button type="button" onClick={onAppClick} className="group inline-flex items-center gap-3 rounded-2xl border border-g2 bg-white px-5 py-3 text-left text-t1 transition-transform hover:-translate-y-0.5">
             <Smartphone className="h-6 w-6" />
             <span className="flex flex-col leading-tight">
-              <span className="text-[10px] uppercase tracking-wide text-t3">Get it on</span>
+              <span className="text-[10px] uppercase tracking-wide text-t3">Coming soon to</span>
               <span className="text-sm font-semibold">Google Play</span>
             </span>
-          </a>
+          </button>
         </div>
-        <p className="mt-4 text-xs text-t3">Coming soon to iOS &amp; Android</p>
+        <p className="mt-4 text-xs text-t3">Native apps coming soon · Web preview live today</p>
       </div>
     </section>
   );
