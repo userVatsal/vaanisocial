@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingPage } from "@/components/marketing-page";
+import ogImage from "/og/manifesto.jpg?url";
 
 export const Route = createFileRoute("/manifesto")({
   head: () => ({
@@ -10,6 +11,8 @@ export const Route = createFileRoute("/manifesto")({
       { property: "og:description", content: "Bharat-first principles for a calmer, more thoughtful social internet." },
       { property: "og:url", content: "https://vaani.life/manifesto" },
       { property: "og:type", content: "article" },
+      { property: "og:image", content: `https://vaani.life${ogImage}` },
+      { name: "twitter:image", content: `https://vaani.life${ogImage}` },
     ],
     links: [{ rel: "canonical", href: "https://vaani.life/manifesto" }],
     scripts: [{
