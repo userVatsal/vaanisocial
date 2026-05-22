@@ -7,11 +7,40 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { UnauthGate } from "@/components/unauth-gate";
 
 export const Route = createFileRoute("/_app/communities/")({
-  head: () => ({ meta: [{ title: "Communities — vaani" }] }),
-  component: CommunitiesList,
+  head: () => ({
+    meta: [
+      { title: "Communities — vaani" },
+      { name: "description", content: "Small rooms for what matters to you on vaani. Discover and join Indian communities — without the algorithm." },
+      { property: "og:title", content: "Communities — vaani" },
+      { property: "og:description", content: "Discover and join Bharat-first communities on vaani." },
+      { property: "og:url", content: "https://vaani.life/communities" },
+    ],
+    links: [{ rel: "canonical", href: "https://vaani.life/communities" }],
+  }),
+  component: CommunitiesGate,
 });
+
+function CommunitiesGate() {
+  const { user, loading } = useSession();
+  if (loading) return <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>;
+  if (!user) {
+    return (
+      <UnauthGate
+        pageName="Communities"
+        description="Communities on vaani are small rooms for the things that matter to you — without the algorithm and without the noise. Sign in to join the conversation."
+        features={[
+          "Topic, college and city-based communities",
+          "Conversations in your language",
+          "Create your own community in seconds",
+        ]}
+      />
+    );
+  }
+  return <CommunitiesList />;
+}
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
 

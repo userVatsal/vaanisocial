@@ -7,16 +7,45 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { UnauthGate } from "@/components/unauth-gate";
+import ogImage from "/og/launchpad.jpg?url";
 
 export const Route = createFileRoute("/_app/launchpad/")({
   head: () => ({
     meta: [
       { title: "Launch Pad — vaani" },
       { name: "description", content: "Discover, search and upvote Indian startups launching on vaani. Filter by category, stage and city." },
+      { property: "og:title", content: "Launch Pad — vaani" },
+      { property: "og:description", content: "Home-ground for Indian startups. Discover, upvote and follow the founders building India online." },
+      { property: "og:url", content: "https://vaani.life/launchpad" },
+      { property: "og:image", content: `https://vaani.life${ogImage}` },
+      { name: "twitter:image", content: `https://vaani.life${ogImage}` },
     ],
+    links: [{ rel: "canonical", href: "https://vaani.life/launchpad" }],
   }),
-  component: LaunchPadList,
+  component: LaunchPadGate,
 });
+
+function LaunchPadGate() {
+  const { user, loading } = useSession();
+  if (loading) {
+    return <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>;
+  }
+  if (!user) {
+    return (
+      <UnauthGate
+        pageName="Launch Pad"
+        description="Launch Pad is home-ground for Indian startups. Sign in to discover, upvote and follow the founders building India online."
+        features={[
+          "Browse Today, Trending, This Week and Hall of Fame",
+          "Filter by category, stage and city",
+          "Launch your own startup in 60 seconds",
+        ]}
+      />
+    );
+  }
+  return <LaunchPadList />;
+}
 
 const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);

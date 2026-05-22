@@ -4,8 +4,21 @@ import { useSession } from "@/hooks/use-session";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useStripeCheckout } from "@/hooks/use-stripe-checkout";
 import { Sparkles, Check, BadgeCheck, Bot, X } from "lucide-react";
+import ogImage from "/og/pricing.jpg?url";
 
 export const Route = createFileRoute("/_app/pricing")({
+  head: () => ({
+    meta: [
+      { title: "Pricing — vaani" },
+      { name: "description", content: "vaani Pro from ₹299/month, verified badge from ₹999/year, and one-time agent credits. Pay in rupees. Built in Bharat." },
+      { property: "og:title", content: "Pricing — vaani" },
+      { property: "og:description", content: "Pay in rupees. Built in Bharat. vaani Pro, Verified badge and agent credits." },
+      { property: "og:url", content: "https://vaani.life/pricing" },
+      { property: "og:image", content: `https://vaani.life${ogImage}` },
+      { name: "twitter:image", content: `https://vaani.life${ogImage}` },
+    ],
+    links: [{ rel: "canonical", href: "https://vaani.life/pricing" }],
+  }),
   component: PricingPage,
 });
 
