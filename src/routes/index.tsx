@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/hooks/use-session";
 import vaaniLogo from "@/assets/vaani-logo.png";
+import { ComingSoonModal } from "@/components/coming-soon-modal";
+import ogHome from "/og/home.jpg?url";
 import {
   ArrowRight,
   MessageSquare,
@@ -29,19 +31,21 @@ const FLOATING_LANGS = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "vaani — The social platform for India and the world" },
+      { title: "vaani — The social platform for India, and the world" },
       {
         name: "description",
         content:
-          "A social platform built for 1.4 billion Indians and the global diaspora. 22 languages. AI-first. Culturally rooted. Download vaani for iOS and Android.",
+          "vaani is the social platform built for India and Indians around the world. Text-first, community-led, culturally rooted — a calmer feed in 22 Indian languages.",
       },
-      { property: "og:title", content: "vaani — The social platform for India and the world" },
+      { property: "og:title", content: "vaani — The social platform for India, and the world" },
       {
         property: "og:description",
         content:
-          "A social platform built for 1.4 billion Indians and the global diaspora. 22 languages. AI-first. Culturally rooted.",
+          "Text-first, community-led, culturally rooted. A social platform for India and Indians around the world.",
       },
       { property: "og:url", content: "https://vaani.life/" },
+      { property: "og:image", content: `https://vaani.life${ogHome}` },
+      { name: "twitter:image", content: `https://vaani.life${ogHome}` },
     ],
     links: [{ rel: "canonical", href: "https://vaani.life/" }],
   }),
@@ -51,6 +55,7 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const { user, loading } = useSession();
   const navigate = useNavigate();
+  const [appModalOpen, setAppModalOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/home" });
@@ -64,9 +69,9 @@ function Landing() {
           <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold tracking-wide">
             NEW
           </span>
-          <span className="font-medium">
-            vaani early access is now open — join the founding cohort →
-          </span>
+          <Link to="/manifesto" className="font-medium hover:underline">
+            We&rsquo;re onboarding the founding cohort — read the manifesto →
+          </Link>
           <Sparkles className="hidden h-3.5 w-3.5 sm:inline-block" />
         </div>
       </div>
@@ -85,18 +90,19 @@ function Landing() {
             <Link to="/terms" className="text-sm font-medium text-t2 hover:text-t1">Terms</Link>
             <Link to="/login" className="text-sm font-medium text-t2 hover:text-t1">Sign in</Link>
           </nav>
-          <a
-            href="#download"
+          <button
+            type="button"
+            onClick={() => setAppModalOpen(true)}
             className="rounded-full bg-pu px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-pu2"
           >
             Download App
-          </a>
+          </button>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-6">
         {/* HERO */}
-        <HeroSection />
+        <HeroSection onAppClick={() => setAppModalOpen(true)} />
 
         {/* PHONE MOCKUP STRIP */}
         <section className="pb-16">
