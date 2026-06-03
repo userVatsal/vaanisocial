@@ -288,6 +288,21 @@ export function VaakCard({
               onClick={(e) => { e.stopPropagation(); like.mutate(); }}
               hoverClass="hover:bg-pu/10 hover:text-pu"
             />
+            <ActionButton
+              icon={Bookmark}
+              count={0}
+              active={!!vaak.bookmarked}
+              activeClass="text-pu fill-pu"
+              filled={!!vaak.bookmarked}
+              onClick={(e) => { e.stopPropagation(); bookmark.mutate(); }}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
+            <ActionButton
+              icon={Share2}
+              count={0}
+              onClick={share}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
           </div>
           {showThread && <span className="sr-only">Open thread</span>}
         </div>
