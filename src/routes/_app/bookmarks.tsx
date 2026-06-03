@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Bookmark } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
-import { Bookmark } from "lucide-react";
+import { fetchVaaksByIds } from "@/lib/vaaks";
+import { VaakCard } from "@/components/vaak-card";
 
 export const Route = createFileRoute("/_app/bookmarks")({
+  head: () => ({ meta: [{ title: "Bookmarks — vaani" }] }),
   component: BookmarksPage,
 });
 
@@ -16,46 +19,39 @@ function BookmarksPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("bookmarks")
-        .select("id, folder, created_at, post_id, posts(id, content, created_at, user_id, profiles(username, name, avatar_url))")
+        .select("id, folder, created_at, post_id")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false });
       return data ?? [];
     },
   });
 
-  const folders = Array.from(new Set((rows ?? []).map((r: any) => r.folder)));
+  const { data: vaaks } = useQuery({
+    queryKey: ["bookmark-vaaks", user?.id, (rows ?? []).map((r: any) => r.post_id).join(",")],
+    enabled: !!user && !!rows && rows.length > 0,
+    queryFn: () => fetchVaaksByIds((rows ?? []).map((r: any) => r.post_id), user?.id ?? null),
+  });
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="flex items-center gap-2">
-        <Bookmark size={20} className="text-pu" />
-        <h1 className="font-serif text-2xl text-t1">Bookmarks</h1>
-      </div>
+    <div className="mx-auto max-w-2xl">
+      <header className="sticky top-0 z-20 -mx-4 border-b border-g2 bg-page/85 px-4 py-3 backdrop-blur md:-mx-5 md:px-5">
+        <div className="flex items-center gap-2">
+          <Bookmark size={20} className="text-pu" />
+          <h1 className="font-serif text-2xl text-t1">Bookmarks</h1>
+        </div>
+      </header>
       {isLoading ? (
-        <p className="mt-6 text-sm text-t2">Loading…</p>
+        <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
       ) : !rows || rows.length === 0 ? (
-        <p className="mt-6 text-sm text-t2">
-          No bookmarks yet. Tap the bookmark icon on any post to save it here.
-        </p>
+        <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
+          <h3 className="font-serif text-2xl text-t1">No bookmarks yet.</h3>
+          <p className="mt-2 text-sm text-t2">Tap the bookmark icon on any post to save it here.</p>
+        </div>
+      ) : !vaaks ? (
+        <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
       ) : (
-        folders.map((folder) => (
-          <section key={folder} className="mt-6">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-t2">{folder}</h2>
-            <ul className="stagger-children mt-2 divide-y divide-g2 rounded-2xl border border-g2 bg-white">
-              {(rows as any[])
-                .filter((r) => r.folder === folder)
-                .map((r) => (
-                  <li key={r.id} className="px-4 py-3">
-                    <p className="text-sm text-t1 whitespace-pre-wrap">
-                      {r.posts?.content ?? "(post deleted)"}
-                    </p>
-                    <p className="mt-1 text-xs text-t2">
-                      @{r.posts?.profiles?.username ?? "unknown"}
-                    </p>
-                  </li>
-                ))}
-            </ul>
-          </section>
+        vaaks.map((v) => (
+          <VaakCard key={v.id} vaak={v} invalidateKeys={[["bookmarks"], ["bookmark-vaaks"]]} />
         ))
       )}
     </div>

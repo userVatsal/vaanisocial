@@ -159,6 +159,27 @@ export type Database = {
         }
         Relationships: []
       }
+      bookmark_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bookmarks: {
         Row: {
           created_at: string
@@ -452,6 +473,7 @@ export type Database = {
           conversation_id: string
           created_at: string
           id: string
+          image_url: string | null
           read_at: string | null
           sender_id: string
         }
@@ -460,6 +482,7 @@ export type Database = {
           conversation_id: string
           created_at?: string
           id?: string
+          image_url?: string | null
           read_at?: string | null
           sender_id: string
         }
@@ -468,6 +491,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           read_at?: string | null
           sender_id?: string
         }
@@ -564,9 +588,13 @@ export type Database = {
           edited_at: string | null
           id: string
           image_url: string | null
+          is_pinned: boolean
+          poll_data: Json | null
+          quote_of: string | null
           reply_to: string | null
           sabha_id: string | null
           user_id: string
+          video_url: string | null
         }
         Insert: {
           agent_id?: string | null
@@ -575,9 +603,13 @@ export type Database = {
           edited_at?: string | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
+          poll_data?: Json | null
+          quote_of?: string | null
           reply_to?: string | null
           sabha_id?: string | null
           user_id: string
+          video_url?: string | null
         }
         Update: {
           agent_id?: string | null
@@ -586,9 +618,13 @@ export type Database = {
           edited_at?: string | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
+          poll_data?: Json | null
+          quote_of?: string | null
           reply_to?: string | null
           sabha_id?: string | null
           user_id?: string
+          video_url?: string | null
         }
         Relationships: [
           {
@@ -624,39 +660,57 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          banner_url: string | null
           bio: string | null
           created_at: string
+          follower_count: number
           id: string
           is_verified: boolean
+          location: string | null
           name: string
+          notification_prefs: Json | null
           onboarded_at: string | null
+          preferred_language: string | null
           pro_until: string | null
+          tags: string[] | null
           theme_color: string | null
           theme_gradient: string | null
           username: string
         }
         Insert: {
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           created_at?: string
+          follower_count?: number
           id: string
           is_verified?: boolean
+          location?: string | null
           name: string
+          notification_prefs?: Json | null
           onboarded_at?: string | null
+          preferred_language?: string | null
           pro_until?: string | null
+          tags?: string[] | null
           theme_color?: string | null
           theme_gradient?: string | null
           username: string
         }
         Update: {
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           created_at?: string
+          follower_count?: number
           id?: string
           is_verified?: boolean
+          location?: string | null
           name?: string
+          notification_prefs?: Json | null
           onboarded_at?: string | null
+          preferred_language?: string | null
           pro_until?: string | null
+          tags?: string[] | null
           theme_color?: string | null
           theme_gradient?: string | null
           username?: string
@@ -770,25 +824,31 @@ export type Database = {
       }
       sabhas: {
         Row: {
+          banner_url: string | null
           created_at: string
           creator_id: string
           description: string | null
+          icon_emoji: string | null
           id: string
           name: string
           slug: string
         }
         Insert: {
+          banner_url?: string | null
           created_at?: string
           creator_id: string
           description?: string | null
+          icon_emoji?: string | null
           id?: string
           name: string
           slug: string
         }
         Update: {
+          banner_url?: string | null
           created_at?: string
           creator_id?: string
           description?: string | null
+          icon_emoji?: string | null
           id?: string
           name?: string
           slug?: string

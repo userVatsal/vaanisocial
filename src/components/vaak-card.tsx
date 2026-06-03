@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, MessageCircle, Repeat2, Trash2, Flag } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Trash2, Flag, Bookmark, Share2, Pin } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -18,6 +18,7 @@ export type FeedVaak = {
   reply_to: string | null;
   sabha_id: string | null;
   image_url: string | null;
+  is_pinned?: boolean;
   author: { username: string; name: string; avatar_url: string | null } | null;
   sabha: { slug: string; name: string } | null;
   likes: number;
@@ -25,6 +26,7 @@ export type FeedVaak = {
   reposts: number;
   liked: boolean;
   reposted: boolean;
+  bookmarked?: boolean;
   reposted_by?: { username: string; name: string } | null;
 };
 
@@ -133,6 +135,40 @@ export function VaakCard({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const bookmark = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to bookmark");
+      if (vaak.bookmarked) {
+        await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("post_id", vaak.id);
+      } else {
+        await supabase.from("bookmarks").insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
+      }
+    },
+    onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const share = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/post/${vaak.id}`;
+    const text = vaak.content.slice(0, 100);
+    try {
+      if (typeof navigator !== "undefined" && (navigator as any).share) {
+        await (navigator as any).share({ url, text, title: "vaani" });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      } catch {
+        toast.error("Couldn't share");
+      }
+    }
+  };
+
   const goThread = () => navigate({ to: "/post/$id", params: { id: vaak.id } });
 
   return (
@@ -140,6 +176,12 @@ export function VaakCard({
       className="group cursor-pointer border-b border-g2 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5"
       onClick={goThread}
     >
+      {vaak.is_pinned && (
+        <div className="mb-2 flex items-center gap-1.5 pl-12 text-xs text-t2">
+          <Pin className="h-3.5 w-3.5" />
+          <span>Pinned post</span>
+        </div>
+      )}
       {vaak.reposted_by && (
         <div className="mb-2 flex items-center gap-2 pl-12 text-xs text-t2">
           <Repeat2 className="h-3.5 w-3.5" />
@@ -244,6 +286,21 @@ export function VaakCard({
               activeClass="text-pu fill-pu"
               filled={vaak.liked}
               onClick={(e) => { e.stopPropagation(); like.mutate(); }}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
+            <ActionButton
+              icon={Bookmark}
+              count={0}
+              active={!!vaak.bookmarked}
+              activeClass="text-pu fill-pu"
+              filled={!!vaak.bookmarked}
+              onClick={(e) => { e.stopPropagation(); bookmark.mutate(); }}
+              hoverClass="hover:bg-pu/10 hover:text-pu"
+            />
+            <ActionButton
+              icon={Share2}
+              count={0}
+              onClick={share}
               hoverClass="hover:bg-pu/10 hover:text-pu"
             />
           </div>
