@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSession } from "@/hooks/use-session";
-import { fetchFeed } from "@/lib/vaaks";
+import { fetchFeed, fetchRegionFeed } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
@@ -16,13 +16,18 @@ const tabs = [
   { id: "india", label: "India" },
   { id: "world", label: "World" },
 ] as const;
+type TabId = typeof tabs[number]["id"];
 
 function Home() {
   const { user } = useSession();
-  const [tab, setTab] = useState<typeof tabs[number]["id"]>("feed");
+  const [tab, setTab] = useState<TabId>("feed");
+
   const { data: vaaks, isLoading } = useQuery({
-    queryKey: ["feed", "main", user?.id ?? null],
-    queryFn: () => fetchFeed(user?.id ?? null),
+    queryKey: ["feed", tab, user?.id ?? null],
+    queryFn: () =>
+      tab === "feed"
+        ? fetchFeed(user?.id ?? null)
+        : fetchRegionFeed(tab, user?.id ?? null),
   });
 
   return (
@@ -50,34 +55,50 @@ function Home() {
       </div>
 
       <div className="mt-6">
-        {tab !== "feed" ? (
-          <ComingSoon tab={tab} />
-        ) : isLoading ? (
-          <p className="px-5 py-12 text-center text-sm text-t2">Loading posts…</p>
+        {isLoading ? (
+          <FeedSkeleton />
         ) : !vaaks || vaaks.length === 0 ? (
-          <EmptyFeed />
+          <EmptyFeed tab={tab} />
         ) : (
-          vaaks.map((v) => <VaakCard key={`${v.id}-${v.reposted_by?.username ?? "o"}`} vaak={v} />)
+          vaaks.map((v) => <VaakCard key={`${v.id}-${v.reposted_by?.username ?? "o"}`} vaak={v} invalidateKeys={[["feed"]]} />)
         )}
       </div>
     </>
   );
 }
 
-function ComingSoon({ tab }: { tab: string }) {
+function FeedSkeleton() {
   return (
-    <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
-      <h3 className="font-serif text-2xl text-t1 capitalize">{tab}</h3>
-      <p className="mt-2 text-sm text-t2">Coming soon. We're tuning this part of the world.</p>
+    <div>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="border-b border-g2 px-4 py-4 md:px-5">
+          <div className="flex gap-3">
+            <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-g1" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-3/5 animate-pulse rounded bg-g1" />
+              <div className="h-3 w-11/12 animate-pulse rounded bg-g1" />
+              <div className="h-3 w-2/5 animate-pulse rounded bg-g1" />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function EmptyFeed() {
+function EmptyFeed({ tab }: { tab: TabId }) {
+  const headline =
+    tab === "india" ? "Quiet from India right now."
+    : tab === "world" ? "No posts from outside India yet."
+    : "It's quiet here.";
+  const sub =
+    tab === "feed"
+      ? "Share the first post and start a conversation."
+      : "Add your location in Settings to be counted here.";
   return (
     <div className="mx-4 my-8 surface-card p-10 text-center md:mx-5">
-      <h3 className="font-serif text-2xl text-t1">It's quiet here.</h3>
-      <p className="mt-2 text-sm text-t2">Share the first post and start a conversation.</p>
+      <h3 className="font-serif text-2xl text-t1">{headline}</h3>
+      <p className="mt-2 text-sm text-t2">{sub}</p>
     </div>
   );
 }
