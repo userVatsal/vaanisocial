@@ -9,6 +9,7 @@ type RawPost = {
   reply_to: string | null;
   sabha_id: string | null;
   image_url: string | null;
+  is_pinned?: boolean;
   author: { username: string; name: string; avatar_url: string | null } | null;
   sabha: { slug: string; name: string } | null;
 };
@@ -21,7 +22,7 @@ export async function hydrateVaaks(
   if (posts.length === 0) return [];
   const ids = posts.map((p) => p.id);
 
-  const [likesRes, repostsRes, repliesRes, myLikesRes, myRepostsRes] = await Promise.all([
+  const [likesRes, repostsRes, repliesRes, myLikesRes, myRepostsRes, myBookmarksRes] = await Promise.all([
     supabase.from("likes").select("post_id").in("post_id", ids),
     supabase.from("reposts").select("post_id").in("post_id", ids),
     supabase.from("posts").select("reply_to").in("reply_to", ids),
@@ -30,6 +31,9 @@ export async function hydrateVaaks(
       : Promise.resolve({ data: [] as { post_id: string }[] }),
     currentUserId
       ? supabase.from("reposts").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
+      : Promise.resolve({ data: [] as { post_id: string }[] }),
+    currentUserId
+      ? supabase.from("bookmarks").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
       : Promise.resolve({ data: [] as { post_id: string }[] }),
   ]);
 
@@ -48,6 +52,7 @@ export async function hydrateVaaks(
   const replyCounts = counts(repliesRes.data ?? [], "reply_to");
   const myLikes = new Set((myLikesRes.data ?? []).map((r) => r.post_id));
   const myReposts = new Set((myRepostsRes.data ?? []).map((r) => r.post_id));
+  const myBookmarks = new Set((myBookmarksRes.data ?? []).map((r) => r.post_id));
 
   return posts.map((p) => ({
     id: p.id,
@@ -57,6 +62,7 @@ export async function hydrateVaaks(
     reply_to: p.reply_to,
     sabha_id: p.sabha_id,
     image_url: p.image_url,
+    is_pinned: !!p.is_pinned,
     author: p.author,
     sabha: p.sabha,
     likes: likeCounts.get(p.id) ?? 0,
@@ -64,18 +70,18 @@ export async function hydrateVaaks(
     replies: replyCounts.get(p.id) ?? 0,
     liked: myLikes.has(p.id),
     reposted: myReposts.has(p.id),
+    bookmarked: myBookmarks.has(p.id),
     reposted_by: reposted_by_map?.get(p.id) ?? null,
   }));
 }
 
 const POST_SELECT = `
-  id, content, created_at, user_id, reply_to, sabha_id, image_url,
+  id, content, created_at, user_id, reply_to, sabha_id, image_url, is_pinned,
   author:profiles!posts_user_id_fkey(username, name, avatar_url),
   sabha:sabhas(slug, name)
 `;
 
 export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[]> {
-  // top-level posts (no reply_to) ordered by created_at desc
   const { data: postsRaw, error } = await supabase
     .from("posts")
     .select(POST_SELECT)
@@ -84,7 +90,6 @@ export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[
     .limit(50);
   if (error) throw error;
 
-  // reposts (recent) — fetch then merge
   const { data: repostRows } = await supabase
     .from("reposts")
     .select("post_id, created_at, profile:profiles!reposts_user_id_fkey(username, name)")
@@ -104,10 +109,7 @@ export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[
 
   let repostedPosts: RawPost[] = [];
   if (repostIds.length > 0) {
-    const { data } = await supabase
-      .from("posts")
-      .select(POST_SELECT)
-      .in("id", repostIds);
+    const { data } = await supabase.from("posts").select(POST_SELECT).in("id", repostIds);
     repostedPosts = (data as RawPost[]) ?? [];
   }
 
@@ -126,12 +128,36 @@ export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[
   return hydrateVaaks(combined, currentUserId, repostedByMap);
 }
 
-export async function fetchPost(id: string): Promise<RawPost | null> {
-  const { data, error } = await supabase
+/** Feed filtered by author's `profiles.location`. region='india' includes India, region='world' excludes it. */
+export async function fetchRegionFeed(
+  region: "india" | "world",
+  currentUserId: string | null,
+): Promise<FeedVaak[]> {
+  const profilesQ = supabase.from("profiles").select("id, location");
+  const { data: profs } = await (region === "india"
+    ? profilesQ.ilike("location", "%india%")
+    : profilesQ);
+  let userIds: string[] = [];
+  if (region === "india") {
+    userIds = (profs ?? []).map((p: any) => p.id);
+  } else {
+    userIds = (profs ?? [])
+      .filter((p: any) => !p.location || !/india/i.test(p.location))
+      .map((p: any) => p.id);
+  }
+  if (!userIds.length) return [];
+  const { data } = await supabase
     .from("posts")
     .select(POST_SELECT)
-    .eq("id", id)
-    .maybeSingle();
+    .is("reply_to", null)
+    .in("user_id", userIds)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
+}
+
+export async function fetchPost(id: string): Promise<RawPost | null> {
+  const { data, error } = await supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle();
   if (error) throw error;
   return data as RawPost | null;
 }
@@ -152,6 +178,29 @@ export async function fetchUserVaaks(userId: string, currentUserId: string | nul
     .select(POST_SELECT)
     .eq("user_id", userId)
     .is("reply_to", null)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
+}
+
+export async function fetchUserReplies(userId: string, currentUserId: string | null) {
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("user_id", userId)
+    .not("reply_to", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
+}
+
+export async function fetchUserMedia(userId: string, currentUserId: string | null) {
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("user_id", userId)
+    .not("image_url", "is", null)
     .order("created_at", { ascending: false })
     .limit(50);
   return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
@@ -159,10 +208,7 @@ export async function fetchUserVaaks(userId: string, currentUserId: string | nul
 
 export async function fetchVaaksByIds(ids: string[], currentUserId: string | null) {
   if (!ids.length) return [];
-  const { data } = await supabase
-    .from("posts")
-    .select(POST_SELECT)
-    .in("id", ids);
+  const { data } = await supabase.from("posts").select(POST_SELECT).in("id", ids);
   const order = new Map(ids.map((id, i) => [id, i]));
   const rows = ((data as RawPost[]) ?? []).sort(
     (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
@@ -182,15 +228,36 @@ export async function fetchCommunityFeed(sabhaId: string, currentUserId: string 
 }
 
 export async function fetchHashtagFeed(tag: string, currentUserId: string | null) {
-  // Match '#tag' as a whole word (case-insensitive) using ILIKE with word boundaries via spaces/start
   const { data } = await supabase
     .from("posts")
     .select(POST_SELECT)
     .ilike("content", `%#${tag}%`)
     .order("created_at", { ascending: false })
     .limit(100);
-  // Filter precisely client-side to avoid #foobar matching #foo
   const re = new RegExp(`(^|[^a-zA-Z0-9_])#${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-zA-Z0-9_])`, "i");
   const filtered = ((data as RawPost[]) ?? []).filter((p) => re.test(p.content));
   return hydrateVaaks(filtered, currentUserId);
+}
+
+/** Top hashtags from the last `hours` hours, by frequency. */
+export async function fetchTrendingHashtags(hours = 48, limit = 10): Promise<{ tag: string; count: number }[]> {
+  const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const { data } = await supabase
+    .from("posts")
+    .select("content")
+    .gte("created_at", since)
+    .ilike("content", "%#%")
+    .limit(500);
+  const counts = new Map<string, number>();
+  (data ?? []).forEach((row: any) => {
+    const matches = String(row.content || "").match(/#([a-zA-Z0-9_]{2,40})/g) ?? [];
+    matches.forEach((m) => {
+      const tag = m.slice(1).toLowerCase();
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    });
+  });
+  return Array.from(counts.entries())
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
 }
