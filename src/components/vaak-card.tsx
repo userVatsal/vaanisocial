@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, MessageCircle, Repeat2, Trash2, Flag } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Trash2, Flag, Bookmark, Share2, Pin } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -18,6 +18,7 @@ export type FeedVaak = {
   reply_to: string | null;
   sabha_id: string | null;
   image_url: string | null;
+  is_pinned?: boolean;
   author: { username: string; name: string; avatar_url: string | null } | null;
   sabha: { slug: string; name: string } | null;
   likes: number;
@@ -25,6 +26,7 @@ export type FeedVaak = {
   reposts: number;
   liked: boolean;
   reposted: boolean;
+  bookmarked?: boolean;
   reposted_by?: { username: string; name: string } | null;
 };
 
