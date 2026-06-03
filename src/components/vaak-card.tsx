@@ -135,6 +135,40 @@ export function VaakCard({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const bookmark = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to bookmark");
+      if (vaak.bookmarked) {
+        await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("post_id", vaak.id);
+      } else {
+        await supabase.from("bookmarks").insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
+      }
+    },
+    onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const share = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/post/${vaak.id}`;
+    const text = vaak.content.slice(0, 100);
+    try {
+      if (typeof navigator !== "undefined" && (navigator as any).share) {
+        await (navigator as any).share({ url, text, title: "vaani" });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      } catch {
+        toast.error("Couldn't share");
+      }
+    }
+  };
+
   const goThread = () => navigate({ to: "/post/$id", params: { id: vaak.id } });
 
   return (
