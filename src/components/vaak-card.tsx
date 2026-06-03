@@ -176,6 +176,12 @@ export function VaakCard({
       className="group cursor-pointer border-b border-g2 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5"
       onClick={goThread}
     >
+      {vaak.is_pinned && (
+        <div className="mb-2 flex items-center gap-1.5 pl-12 text-xs text-t2">
+          <Pin className="h-3.5 w-3.5" />
+          <span>Pinned post</span>
+        </div>
+      )}
       {vaak.reposted_by && (
         <div className="mb-2 flex items-center gap-2 pl-12 text-xs text-t2">
           <Repeat2 className="h-3.5 w-3.5" />
