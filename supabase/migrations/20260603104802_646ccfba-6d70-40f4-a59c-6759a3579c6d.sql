@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.sync_follower_count() FROM PUBLIC, anon, authenticated;
