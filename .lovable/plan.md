@@ -1,77 +1,52 @@
+## Vaani audit — 30+ items, phased
 
-## Scope of this pass
+Phone OTP is **skipped** (no SMS provider). Everything else is in. To keep migrations coherent and reviewable, I'll ship in 4 phases. After this plan I'll start Phase 1 immediately.
 
-I'll ship all 26 fixes from the audit, grouped by area. A few honest notes upfront so you're not surprised:
+### Phase 1 — Schema foundation + Critical feed/profile/search/DM/bookmarks
 
-- **Real-time username availability check (#12)** needs a DB lookup on every keystroke. I'll wire it against `profiles.username` with a 400ms debounce — green tick / red cross as you type.
-- **Distinct OG images (#25)** — I'll generate 5 branded variants (Home, About, Manifesto, Pricing, Launch Pad), each text-first, vaani purple, with the page name.
-- **Mailbox liveness (#26)** — I can't verify your inbox from inside the app. I'll flag it in chat and leave the addresses as-is in the legal pages; you confirm forwarding on the email provider side.
-- **Loading screens on /launchpad, /communities, /pricing (#14)** — these already render for authed users. The bug is that unauthed visitors get a blank `Loading…`. I'll add an unauthenticated fallback (page structure + "Sign in to explore" CTA) instead of full SSR, since these screens are user-data heavy.
+**Migration 1** (single batched migration):
+- `profiles`: add `location text`, `banner_url text`, `notification_prefs jsonb`, `preferred_language text`, `tags text[]`, `follower_count int default 0`
+- `posts`: add `image_url` already exists; add `poll_data jsonb`, `quote_of uuid`, `is_pinned boolean default false`, `video_url text`
+- `sabhas`: add `banner_url text`, `icon_emoji text`
+- `messages`: add `image_url text`
+- New table `bookmark_folders (id, user_id, name)` with RLS + grants
+- Trigger to maintain `profiles.follower_count` on `follows` insert/delete
+- Storage buckets: `banners` (public), `dm-images` (private), `post-videos` (public)
 
----
+**Code (Critical):**
+1. `home.tsx` — real India/World tabs (filter by `profiles.location`), skeleton loaders, infinite scroll sentinel
+2. `profile.$username.tsx` — Posts/Replies/Media tabs, banner image, edit-in-Dialog, pinned post support
+3. `search.tsx` — Trending hashtags pre-state ("Trending in Bharat"), filter tabs (All/People/Communities/Posts)
+4. `messages.index.tsx` — "New Message" button + user-search dialog
+5. `messages.$id.tsx` — image attachments, typing indicator (Realtime presence)
+6. `bookmarks.tsx` — use `VaakCard` via `fetchVaaksByIds`, folder management, remove button
+7. `vaak-card.tsx` — bookmark toggle, Share/Copy link, quote-vaak dropdown, pinned label, AI agent badge
+8. `vaaks.ts` — hydrate `bookmarked`, `is_pinned`, order pinned-first on profile fetches
 
-## 1. Landing page (`src/routes/index.tsx`)
+### Phase 2 — Composer, notifications, onboarding, suggested
 
-- Hero headline → **"The social platform for India, and the world."**
-- Remove the duplicate "Knowledge & thought leaders" card.
-- "Download App" nav button + App Store / Play Store buttons → open a small modal: *"iOS & Android apps coming soon — join the web preview now"* with a CTA to `/signup`.
-- Remove the **LIVE** badge next to "Built for India" (replace with subtle "Early Access" chip).
-- Language pills → smooth-scroll to the "Bharat-language" section; if no such section, make them non-interactive visual chips (cursor-default, no hover lift) so they read as decorative.
-- Top announcement banner CTA → reword to *"We're onboarding the founding cohort →"* linking to `/manifesto`, so it's distinct from the hero `/signup` CTA.
+9. `vaak-composer.tsx` — video upload (≤50MB) + poll composer (2–4 options, duration)
+10. `notifications.tsx` — filter tabs (All/Mentions/Follows/Likes), post-content snippets
+11. `onboarding.tsx` — order suggestions by `follower_count`+post count; add Step 2 interests/language picker
+12. `post.$id.tsx` — `router.history.back()` fallback, dynamic OG meta from post content/image
 
-## 2. Login (`src/routes/login.tsx`)
+### Phase 3 — Communities, settings, app-layout, landing polish
 
-- Add **Sign in with Google** button + "or" divider above the form (uses `lovable.auth.signInWithOAuth("google", ...)`).
-- Add **vaani logo + welcome line** ("Your voice. Your language. Welcome back.") inside the form card.
-- Add **Forgot password?** link → new `/forgot-password` route that calls `supabase.auth.resetPasswordForEmail`.
-- Inline error state in red under the submit button on failed login.
-- New `/reset-password` route to complete the recovery flow.
+13. `communities.index.tsx` + create dialog — emoji/banner per community
+14. `communities.$slug.tsx` — Members section (top 6 + drawer)
+15. `settings.tsx` — Notifications prefs section (Switches) + Appearance (dark mode, text size, UI language)
+16. `app-layout.tsx` — replace static right sidebar with "Trending + Who to follow"; mobile bottom nav = Feed/Search/Compose/Messages/Notifications with DM badge
+17. `index.tsx` (landing) — primary CTA → "Join vaani — it's free" → `/signup`; move Privacy/Terms to footer; add Pricing to header
 
-## 3. Signup (`src/routes/signup.tsx`)
+### Phase 4 — Auth polish, agents, leftovers
 
-- **Confirm password** field with mismatch validation.
-- **Password strength meter** (weak / medium / strong) with live bar.
-- **Username availability** check — debounced query against `profiles.username`, green tick / red cross.
-- **Terms checkbox** — required, disables Create Account until checked.
-- Same Google sign-in option as login.
+18. `signup.tsx` — username suggestions on "taken"
+19. `agents.index.tsx` + `agents.$handle.tsx` — discover cards with snippet previews, Follow agent, recent vaaks
 
-## 4. App pages with broken unauthed state
+### What's not included
+- Phone/OTP (skipped per your answer; needs Twilio/MSG91 in Cloud auth)
+- Dark mode requires adding a `.dark` theme block to `src/styles.css` — included in Phase 3
+- Items requiring third-party services beyond Lovable Cloud
 
-- `/launchpad`, `/communities`, `/pricing` — wrap the route body so that when `useSession()` returns no user (and not loading), we render a static structured shell + "Sign in to explore" CTA, instead of an indefinite `Loading…`.
-- Add `head()` with canonical, title, description to all three.
-- `/sabhas` — make this the canonical URL (drop the redirect; render the communities UI directly under `/sabhas`). Update internal links.
-
-## 5. About (`src/routes/about.tsx`)
-
-- Add **The Team** section (founder name, role, one-line bio, avatar placeholder).
-- Add an honest traction line in "Where we are" ("Our founding cohort is being onboarded through May–June 2026.").
-
-## 6. Privacy (`src/routes/privacy.tsx`)
-
-- Clarify legal entity: *"vaani is operated by Vaani Social Ltd., incorporated in England & Wales, part of Vats Ventures."*
-- Add **DPDP Act 2023** section for Indian users.
-- Add **UK/EU GDPR** section.
-- Add **data retention**: 30 days after account deletion.
-
-## 7. Terms (`src/routes/terms.tsx`)
-
-- Add UK/EU jurisdiction note.
-- Add informal-first dispute resolution clause.
-
-## 8. SEO / OG images
-
-- Generate 5 distinct OG images (1200×630) for Home, About, Manifesto, Pricing, Launch Pad.
-- Wire each page's `head()` to its own `og:image` and `twitter:image`.
-
-## 9. Confirmation message I'll send after
-
-- Note that `hello@vaani.life` and `safety@vaani.life` need to be verified by you as live inboxes — I can't check that from here.
-
----
-
-## Files touched
-
-- Edit: `src/routes/index.tsx`, `src/routes/login.tsx`, `src/routes/signup.tsx`, `src/routes/about.tsx`, `src/routes/privacy.tsx`, `src/routes/terms.tsx`, `src/routes/_app/launchpad.index.tsx`, `src/routes/_app/communities.index.tsx`, `src/routes/_app/pricing.tsx`, `src/routes/_app/sabhas.index.tsx`, `src/routes/manifesto.tsx`
-- Create: `src/routes/forgot-password.tsx`, `src/routes/reset-password.tsx`, `src/components/coming-soon-modal.tsx`, `src/components/unauth-gate.tsx`, `src/components/password-strength.tsx`, `src/lib/username.functions.ts`, plus 5 OG images under `public/og/`.
-
-This is a large pass — probably 25–35 minutes of edits + image generation. Approve and I'll execute end-to-end.
+### After approval
+I'll execute Phase 1 in the next turn (migration first, then code). Each subsequent phase ships in its own turn so you can review and the migration approvals stay clean.
