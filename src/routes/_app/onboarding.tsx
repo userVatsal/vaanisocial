@@ -29,9 +29,6 @@ function Onboarding() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
-  const [step, setStep] = useState<1 | 2>(1);
-  const [interests, setInterests] = useState<Set<string>>(new Set());
-  const [language, setLanguage] = useState<string>("en");
 
   const { data: people, isLoading } = useQuery({
     queryKey: ["onboarding-suggestions", user?.id],
