@@ -95,8 +95,8 @@ function CommunitiesList() {
             const joined = myMemberships?.has(s.id);
             return (
               <li key={s.id} className="flex items-center gap-3 px-4 py-4 transition-all duration-200 hover:bg-g1/40 md:px-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-g1 text-pu">
-                  <Users className="h-5 w-5" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-g1 text-2xl text-pu">
+                  {(s as { icon_emoji?: string | null }).icon_emoji || <Users className="h-5 w-5" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <Link to="/communities/$slug" params={{ slug: s.slug }} className="block">
