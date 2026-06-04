@@ -229,19 +229,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        {/* Right sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 py-6 lg:block">
-          <div className="surface-card p-5 shadow-soft">
-            <h3 className="font-serif text-xl text-t1">वाणी</h3>
-            <p className="mt-1 text-sm text-t2">The Voice of Bharat</p>
-            <p className="mt-4 text-sm leading-relaxed text-t2">
-              A calmer, more thoughtful social internet. More features arriving with every monsoon.
-            </p>
-          </div>
+        {/* Right sidebar — trending + who to follow */}
+        <aside className="sticky top-0 hidden h-screen w-[300px] shrink-0 space-y-4 overflow-y-auto py-6 lg:block">
+          <RightSidebar />
         </aside>
       </div>
 
-      {/* Mobile bottom nav — 4 primary tabs + center compose button */}
+      {/* Mobile bottom nav — Feed / Search / Compose / Messages / Notifications */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-g2 bg-white/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
@@ -259,6 +253,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <PenSquare className="h-6 w-6" />
           </button>
 
+          <BottomTab item={nav[5]} active={isActive("/messages")} badge={dmUnread} profileTo={profileTo} />
           <BottomTab item={nav[6]} active={isActive("/notifications")} badge={unread} profileTo={profileTo} />
 
           <button
