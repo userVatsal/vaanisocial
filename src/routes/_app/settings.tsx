@@ -1,11 +1,12 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { LogOut, KeyRound, Trash2, User as UserIcon } from "lucide-react";
+import { LogOut, KeyRound, Trash2, User as UserIcon, Bell, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({ meta: [{ title: "Settings — vaani" }] }),
@@ -61,6 +62,9 @@ function SettingsPage() {
       </header>
 
       <div className="space-y-4 px-4 py-5 md:px-5">
+        <NotificationPrefsSection />
+        <AppearanceSection />
+
         <Section icon={<UserIcon className="h-4 w-4" />} title="Profile">
           <p className="text-sm text-t2">Edit your name, bio, and avatar from your profile page.</p>
           <Link to="/profile" className="mt-3 inline-flex rounded-xl border border-g2 bg-white px-4 py-2 text-sm font-medium text-t1 hover:bg-g1">
@@ -144,5 +148,96 @@ function Field({ label, value, onChange, type = "text" }: { label: string; value
         className="mt-1.5 w-full rounded-xl border border-g2 bg-white px-4 py-2.5 text-[15px] focus:border-pu focus:outline-none focus:ring-2 focus:ring-pu/20"
       />
     </label>
+  );
+}
+
+type NotifPrefs = {
+  push: boolean; email: boolean; likes: boolean;
+  follows: boolean; replies: boolean; reposts: boolean; mentions: boolean;
+};
+const DEFAULT_PREFS: NotifPrefs = {
+  push: true, email: true, likes: true, follows: true, replies: true, reposts: true, mentions: true,
+};
+
+function NotificationPrefsSection() {
+  const { user } = useSession();
+  const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("notification_prefs").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (data?.notification_prefs) setPrefs({ ...DEFAULT_PREFS, ...(data.notification_prefs as Partial<NotifPrefs>) });
+      setLoaded(true);
+    });
+  }, [user]);
+
+  const update = async (key: keyof NotifPrefs, value: boolean) => {
+    const next = { ...prefs, [key]: value };
+    setPrefs(next);
+    if (!user) return;
+    const { error } = await supabase.from("profiles").update({ notification_prefs: next }).eq("id", user.id);
+    if (error) toast.error(error.message);
+  };
+
+  const rows: { key: keyof NotifPrefs; label: string; hint?: string }[] = [
+    { key: "push", label: "Push notifications" },
+    { key: "email", label: "Email notifications" },
+    { key: "follows", label: "New followers" },
+    { key: "likes", label: "Likes on your posts" },
+    { key: "replies", label: "Replies" },
+    { key: "reposts", label: "Reposts" },
+    { key: "mentions", label: "Mentions" },
+  ];
+
+  return (
+    <Section icon={<Bell className="h-4 w-4" />} title="Notifications">
+      {!loaded ? (
+        <p className="text-sm text-t2">Loading…</p>
+      ) : (
+        <div className="space-y-3">
+          {rows.map((r) => (
+            <div key={r.key} className="flex items-center justify-between gap-3">
+              <span className="text-sm text-t1">{r.label}</span>
+              <Switch checked={prefs[r.key]} onCheckedChange={(v) => update(r.key, !!v)} />
+            </div>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function AppearanceSection() {
+  const [size, setSize] = useState<"small" | "regular" | "large">(() =>
+    (typeof window !== "undefined" && (localStorage.getItem("vaani-text-size") as "small" | "regular" | "large")) || "regular"
+  );
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const rootSize = size === "small" ? "14px" : size === "large" ? "17px" : "15px";
+    document.documentElement.style.fontSize = rootSize;
+    localStorage.setItem("vaani-text-size", size);
+  }, [size]);
+
+  return (
+    <Section icon={<Palette className="h-4 w-4" />} title="Appearance">
+      <div>
+        <span className="text-xs font-medium text-t2">Text size</span>
+        <div className="mt-2 inline-flex rounded-xl border border-g2 bg-white p-1">
+          {(["small", "regular", "large"] as const).map((s) => (
+            <button
+              key={s}
+              onClick={() => setSize(s)}
+              className={`rounded-lg px-3 py-1.5 text-sm capitalize ${
+                size === s ? "bg-pu text-white" : "text-t2 hover:bg-g1"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-t3">Dark mode is coming soon — vaani is light-mode-first for readability.</p>
+      </div>
+    </Section>
   );
 }

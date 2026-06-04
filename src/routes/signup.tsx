@@ -34,6 +34,21 @@ export const Route = createFileRoute("/signup")({
 
 type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid";
 
+async function suggestUsernames(base: string): Promise<string[]> {
+  const clean = base.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 15);
+  if (!clean) return [];
+  const candidates = [
+    `${clean}_in`,
+    `${clean}${Math.floor(Math.random() * 90 + 10)}`,
+    `the_${clean}`.slice(0, 20),
+    `${clean}_bharat`.slice(0, 20),
+    `${clean}${Math.floor(Math.random() * 900 + 100)}`,
+  ].filter((c) => /^[a-z0-9_]{3,20}$/.test(c));
+  const { data } = await supabase.from("profiles").select("username").in("username", candidates);
+  const taken = new Set((data ?? []).map((d) => d.username));
+  return candidates.filter((c) => !taken.has(c)).slice(0, 4);
+}
+
 function Signup() {
   const navigate = useNavigate();
   const { user, loading: sLoading } = useSession();
@@ -42,23 +57,30 @@ function Signup() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
 
   useEffect(() => { if (!sLoading && user) navigate({ to: "/home" }); }, [user, sLoading, navigate]);
 
   // Debounced username availability check
   useEffect(() => {
     const u = form.username.trim().toLowerCase();
-    if (!u) { setUsernameStatus("idle"); return; }
-    if (!/^[a-z0-9_]{3,20}$/.test(u)) { setUsernameStatus("invalid"); return; }
+    if (!u) { setUsernameStatus("idle"); setSuggestions([]); return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) { setUsernameStatus("invalid"); setSuggestions([]); return; }
     setUsernameStatus("checking");
     const id = setTimeout(async () => {
       const { count } = await supabase
         .from("profiles")
         .select("id", { head: true, count: "exact" })
         .eq("username", u);
-      // ignore stale results
       if (u !== form.username.trim().toLowerCase()) return;
-      setUsernameStatus((count ?? 0) > 0 ? "taken" : "available");
+      const taken = (count ?? 0) > 0;
+      setUsernameStatus(taken ? "taken" : "available");
+      if (taken) {
+        const s = await suggestUsernames(u);
+        if (u === form.username.trim().toLowerCase()) setSuggestions(s);
+      } else {
+        setSuggestions([]);
+      }
     }, 400);
     return () => clearTimeout(id);
   }, [form.username]);
@@ -157,6 +179,21 @@ function Signup() {
                 <UsernameAdornment status={usernameStatus} />
               </div>
               <UsernameHint status={usernameStatus} />
+              {usernameStatus === "taken" && suggestions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="text-xs text-t3">Try:</span>
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => set("username")(s)}
+                      className="rounded-full border border-g2 bg-white px-2.5 py-0.5 text-xs font-medium text-pu hover:bg-pu/5"
+                    >
+                      @{s}
+                    </button>
+                  ))}
+                </div>
+              )}
             </label>
 
             <Field label="Email" type="email" value={form.email} onChange={set("email")} required />

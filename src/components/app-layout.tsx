@@ -229,19 +229,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        {/* Right sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 py-6 lg:block">
-          <div className="surface-card p-5 shadow-soft">
-            <h3 className="font-serif text-xl text-t1">वाणी</h3>
-            <p className="mt-1 text-sm text-t2">The Voice of Bharat</p>
-            <p className="mt-4 text-sm leading-relaxed text-t2">
-              A calmer, more thoughtful social internet. More features arriving with every monsoon.
-            </p>
-          </div>
+        {/* Right sidebar — trending + who to follow */}
+        <aside className="sticky top-0 hidden h-screen w-[300px] shrink-0 space-y-4 overflow-y-auto py-6 lg:block">
+          <RightSidebar />
         </aside>
       </div>
 
-      {/* Mobile bottom nav — 4 primary tabs + center compose button */}
+      {/* Mobile bottom nav — Feed / Search / Compose / Messages / Notifications */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-g2 bg-white/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
@@ -259,6 +253,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <PenSquare className="h-6 w-6" />
           </button>
 
+          <BottomTab item={nav[5]} active={isActive("/messages")} badge={dmUnread} profileTo={profileTo} />
           <BottomTab item={nav[6]} active={isActive("/notifications")} badge={unread} profileTo={profileTo} />
 
           <button
@@ -387,5 +382,98 @@ function BottomTab({
       </span>
       <span className="leading-tight">{item.label}</span>
     </Link>
+  );
+}
+
+function RightSidebar() {
+  const { user } = useSession();
+  const { data: trending } = useQuery({
+    queryKey: ["sidebar-trending"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("posts")
+        .select("content")
+        .gte("created_at", new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString())
+        .limit(500);
+      const counts = new Map<string, number>();
+      (data ?? []).forEach((p) => {
+        const matches = (p.content || "").match(/#[\p{L}\p{N}_]+/gu) ?? [];
+        matches.forEach((t) => {
+          const k = t.toLowerCase();
+          counts.set(k, (counts.get(k) ?? 0) + 1);
+        });
+      });
+      return Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([tag, count]) => ({ tag, count }));
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  const { data: wtf } = useQuery({
+    queryKey: ["sidebar-wtf", user?.id],
+    queryFn: async () => {
+      let q = supabase
+        .from("profiles")
+        .select("id, username, name, avatar_url, follower_count")
+        .order("follower_count", { ascending: false })
+        .limit(5);
+      if (user) q = q.neq("id", user.id);
+      const { data } = await q;
+      return data ?? [];
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  return (
+    <>
+      <div className="surface-card p-5 shadow-soft">
+        <h3 className="font-serif text-lg text-t1">Trending in Bharat</h3>
+        {!trending || trending.length === 0 ? (
+          <p className="mt-3 text-sm text-t2">No trends yet — start a conversation.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {trending.map((t) => (
+              <li key={t.tag}>
+                <Link
+                  to="/hashtag/$tag"
+                  params={{ tag: t.tag.slice(1) }}
+                  className="block rounded-lg px-2 py-1.5 text-sm hover:bg-g1"
+                >
+                  <span className="font-medium text-pu">{t.tag}</span>
+                  <span className="ml-1 text-xs text-t3">· {t.count} posts</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="surface-card p-5 shadow-soft">
+        <h3 className="font-serif text-lg text-t1">Who to follow</h3>
+        {!wtf || wtf.length === 0 ? (
+          <p className="mt-3 text-sm text-t2">No suggestions yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {wtf.map((p) => (
+              <li key={p.id}>
+                <Link
+                  to="/profile/$username"
+                  params={{ username: p.username }}
+                  className="flex items-center gap-2.5 rounded-lg p-1.5 hover:bg-g1"
+                >
+                  <Avatar src={p.avatar_url} username={p.username} name={p.name} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium text-t1">{p.name}</div>
+                    <div className="truncate text-xs text-t3">@{p.username}</div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }
