@@ -179,6 +179,21 @@ function Signup() {
                 <UsernameAdornment status={usernameStatus} />
               </div>
               <UsernameHint status={usernameStatus} />
+              {usernameStatus === "taken" && suggestions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="text-xs text-t3">Try:</span>
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => set("username")(s)}
+                      className="rounded-full border border-g2 bg-white px-2.5 py-0.5 text-xs font-medium text-pu hover:bg-pu/5"
+                    >
+                      @{s}
+                    </button>
+                  ))}
+                </div>
+              )}
             </label>
 
             <Field label="Email" type="email" value={form.email} onChange={set("email")} required />
