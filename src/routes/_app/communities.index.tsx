@@ -154,7 +154,10 @@ const communitySchema = z.object({
   name: z.string().trim().min(1).max(50),
   slug: z.string().regex(/^[a-z0-9-]{2,30}$/, "2–30 lowercase letters, numbers, dashes"),
   description: z.string().trim().max(280).optional(),
+  icon_emoji: z.string().max(8).optional(),
 });
+
+const EMOJI_OPTIONS = ["🪔", "🕉️", "🎨", "🏏", "📚", "💻", "🎬", "🎵", "🍛", "🌾", "✊", "🌏"];
 
 function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { user } = useSession();
@@ -162,10 +165,11 @@ function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [emoji, setEmoji] = useState("🪔");
   const [busy, setBusy] = useState(false);
 
   const create = async () => {
-    const parsed = communitySchema.safeParse({ name, slug, description: description || undefined });
+    const parsed = communitySchema.safeParse({ name, slug, description: description || undefined, icon_emoji: emoji });
     if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
     if (!user) return;
     setBusy(true);
@@ -173,6 +177,7 @@ function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       name: parsed.data.name,
       slug: parsed.data.slug,
       description: parsed.data.description ?? null,
+      icon_emoji: parsed.data.icon_emoji ?? null,
       creator_id: user.id,
     }).select("id").maybeSingle();
     if (error) { setBusy(false); toast.error(error.message); return; }
@@ -183,7 +188,7 @@ function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     qc.invalidateQueries({ queryKey: ["communities-list"] });
     qc.invalidateQueries({ queryKey: ["my-memberships"] });
     toast.success("Community created");
-    setName(""); setSlug(""); setDescription("");
+    setName(""); setSlug(""); setDescription(""); setEmoji("🪔");
     onOpenChange(false);
   };
 
@@ -192,6 +197,23 @@ function CreateCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       <DialogContent className="rounded-3xl border-g2 sm:max-w-[480px]">
         <DialogHeader><DialogTitle className="font-serif text-2xl">Create a community</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          <div>
+            <span className="text-xs font-medium text-t2">Icon</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {EMOJI_OPTIONS.map((e) => (
+                <button
+                  type="button"
+                  key={e}
+                  onClick={() => setEmoji(e)}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-xl ${
+                    emoji === e ? "border-pu bg-pu/5" : "border-g2 bg-white hover:bg-g1"
+                  }`}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+          </div>
           <Input label="Name" value={name} onChange={(v) => { setName(v); if (!slug) setSlug(slugify(v)); }} />
           <Input label="Slug" value={slug} onChange={(v) => setSlug(slugify(v))} hint="Used in the URL" />
           <Textarea label="Description (optional)" value={description} onChange={setDescription} max={280} />
