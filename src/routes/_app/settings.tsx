@@ -62,6 +62,9 @@ function SettingsPage() {
       </header>
 
       <div className="space-y-4 px-4 py-5 md:px-5">
+        <NotificationPrefsSection />
+        <AppearanceSection />
+
         <Section icon={<UserIcon className="h-4 w-4" />} title="Profile">
           <p className="text-sm text-t2">Edit your name, bio, and avatar from your profile page.</p>
           <Link to="/profile" className="mt-3 inline-flex rounded-xl border border-g2 bg-white px-4 py-2 text-sm font-medium text-t1 hover:bg-g1">
