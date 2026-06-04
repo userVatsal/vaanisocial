@@ -53,7 +53,7 @@ function CommunitiesList() {
     queryFn: async () => {
       const { data } = await supabase
         .from("sabhas")
-        .select("id, slug, name, description, created_at, members:sabha_members(count)")
+        .select("id, slug, name, description, icon_emoji, created_at, members:sabha_members(count)")
         .order("created_at", { ascending: false })
         .limit(50);
       return data;
