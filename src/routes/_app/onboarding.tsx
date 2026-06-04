@@ -29,14 +29,19 @@ function Onboarding() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
+  const [step, setStep] = useState<1 | 2>(1);
+  const [interests, setInterests] = useState<Set<string>>(new Set());
+  const [language, setLanguage] = useState<string>("en");
+
   const { data: people, isLoading } = useQuery({
     queryKey: ["onboarding-suggestions", user?.id],
     enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("id, username, name, avatar_url, bio")
+        .select("id, username, name, avatar_url, bio, follower_count")
         .neq("id", user!.id)
+        .order("follower_count", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(24);
       return (data ?? []) as Suggested[];
