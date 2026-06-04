@@ -34,6 +34,21 @@ export const Route = createFileRoute("/signup")({
 
 type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid";
 
+async function suggestUsernames(base: string): Promise<string[]> {
+  const clean = base.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 15);
+  if (!clean) return [];
+  const candidates = [
+    `${clean}_in`,
+    `${clean}${Math.floor(Math.random() * 90 + 10)}`,
+    `the_${clean}`.slice(0, 20),
+    `${clean}_bharat`.slice(0, 20),
+    `${clean}${Math.floor(Math.random() * 900 + 100)}`,
+  ].filter((c) => /^[a-z0-9_]{3,20}$/.test(c));
+  const { data } = await supabase.from("profiles").select("username").in("username", candidates);
+  const taken = new Set((data ?? []).map((d) => d.username));
+  return candidates.filter((c) => !taken.has(c)).slice(0, 4);
+}
+
 function Signup() {
   const navigate = useNavigate();
   const { user, loading: sLoading } = useSession();
