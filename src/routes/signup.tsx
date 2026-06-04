@@ -57,23 +57,30 @@ function Signup() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
 
   useEffect(() => { if (!sLoading && user) navigate({ to: "/home" }); }, [user, sLoading, navigate]);
 
   // Debounced username availability check
   useEffect(() => {
     const u = form.username.trim().toLowerCase();
-    if (!u) { setUsernameStatus("idle"); return; }
-    if (!/^[a-z0-9_]{3,20}$/.test(u)) { setUsernameStatus("invalid"); return; }
+    if (!u) { setUsernameStatus("idle"); setSuggestions([]); return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) { setUsernameStatus("invalid"); setSuggestions([]); return; }
     setUsernameStatus("checking");
     const id = setTimeout(async () => {
       const { count } = await supabase
         .from("profiles")
         .select("id", { head: true, count: "exact" })
         .eq("username", u);
-      // ignore stale results
       if (u !== form.username.trim().toLowerCase()) return;
-      setUsernameStatus((count ?? 0) > 0 ? "taken" : "available");
+      const taken = (count ?? 0) > 0;
+      setUsernameStatus(taken ? "taken" : "available");
+      if (taken) {
+        const s = await suggestUsernames(u);
+        if (u === form.username.trim().toLowerCase()) setSuggestions(s);
+      } else {
+        setSuggestions([]);
+      }
     }, 400);
     return () => clearTimeout(id);
   }, [form.username]);
