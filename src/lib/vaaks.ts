@@ -10,7 +10,12 @@ type RawPost = {
   sabha_id: string | null;
   image_url: string | null;
   is_pinned?: boolean;
-  author: { username: string; name: string; avatar_url: string | null } | null;
+  author: {
+    username: string;
+    name: string;
+    avatar_url: string | null;
+    location?: string | null;
+  } | null;
   sabha: { slug: string; name: string } | null;
 };
 
@@ -22,22 +27,30 @@ export async function hydrateVaaks(
   if (posts.length === 0) return [];
   const ids = posts.map((p) => p.id);
 
-  const [likesRes, repostsRes, repliesRes, myLikesRes, myRepostsRes, myBookmarksRes] = await Promise.all([
-    supabase.from("likes").select("post_id").in("post_id", ids),
-    supabase.from("reposts").select("post_id").in("post_id", ids),
-    supabase.from("posts").select("reply_to").in("reply_to", ids),
-    currentUserId
-      ? supabase.from("likes").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
-      : Promise.resolve({ data: [] as { post_id: string }[] }),
-    currentUserId
-      ? supabase.from("reposts").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
-      : Promise.resolve({ data: [] as { post_id: string }[] }),
-    currentUserId
-      ? supabase.from("bookmarks").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
-      : Promise.resolve({ data: [] as { post_id: string }[] }),
-  ]);
+  const [likesRes, repostsRes, repliesRes, myLikesRes, myRepostsRes, myBookmarksRes] =
+    await Promise.all([
+      supabase.from("likes").select("post_id").in("post_id", ids),
+      supabase.from("reposts").select("post_id").in("post_id", ids),
+      supabase.from("posts").select("reply_to").in("reply_to", ids),
+      currentUserId
+        ? supabase.from("likes").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
+        : Promise.resolve({ data: [] as { post_id: string }[] }),
+      currentUserId
+        ? supabase.from("reposts").select("post_id").eq("user_id", currentUserId).in("post_id", ids)
+        : Promise.resolve({ data: [] as { post_id: string }[] }),
+      currentUserId
+        ? supabase
+            .from("bookmarks")
+            .select("post_id")
+            .eq("user_id", currentUserId)
+            .in("post_id", ids)
+        : Promise.resolve({ data: [] as { post_id: string }[] }),
+    ]);
 
-  const counts = (rows: { post_id?: string; reply_to?: string | null }[] | null, key: "post_id" | "reply_to") => {
+  const counts = (
+    rows: { post_id?: string; reply_to?: string | null }[] | null,
+    key: "post_id" | "reply_to",
+  ) => {
     const m = new Map<string, number>();
     (rows ?? []).forEach((r) => {
       const id = r[key];
@@ -97,7 +110,7 @@ export async function fetchFeed(currentUserId: string | null): Promise<FeedVaak[
     .limit(50);
 
   const repostByPost = new Map<string, { username: string; name: string; created_at: string }>();
-  (repostRows ?? []).forEach((r: any) => {
+  (repostRows ?? []).forEach((r: unknown) => {
     if (r.profile && !repostByPost.has(r.post_id)) {
       repostByPost.set(r.post_id, { ...r.profile, created_at: r.created_at });
     }
@@ -133,31 +146,40 @@ export async function fetchRegionFeed(
   region: "india" | "world",
   currentUserId: string | null,
 ): Promise<FeedVaak[]> {
-  const profilesQ = supabase.from("profiles").select("id, location");
-  const { data: profs } = await (region === "india"
-    ? profilesQ.ilike("location", "%india%")
-    : profilesQ);
-  let userIds: string[] = [];
-  if (region === "india") {
-    userIds = (profs ?? []).map((p: any) => p.id);
-  } else {
-    userIds = (profs ?? [])
-      .filter((p: any) => !p.location || !/india/i.test(p.location))
-      .map((p: any) => p.id);
-  }
-  if (!userIds.length) return [];
-  const { data } = await supabase
+  // OPTIMIZATION: Use !inner join to filter posts by author's location in a single database query.
+  // This avoids fetching all profile IDs to the client and using a massive IN clause.
+  const select = `
+    id, content, created_at, user_id, reply_to, sabha_id, image_url, is_pinned,
+    author:profiles!posts_user_id_fkey!inner(username, name, avatar_url, location),
+    sabha:sabhas(slug, name)
+  `;
+
+  let query = supabase
     .from("posts")
-    .select(POST_SELECT)
+    .select(select)
     .is("reply_to", null)
-    .in("user_id", userIds)
     .order("created_at", { ascending: false })
     .limit(50);
-  return hydrateVaaks((data as RawPost[]) ?? [], currentUserId);
+
+  if (region === "india") {
+    query = query.ilike("author.location", "%india%");
+  } else {
+    // World: include posts where author location is NULL or does not contain "india"
+    query = query.or("location.is.null,location.not.ilike.%india%", { foreignTable: "author" });
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  return hydrateVaaks((data as unknown as RawPost[]) ?? [], currentUserId);
 }
 
 export async function fetchPost(id: string): Promise<RawPost | null> {
-  const { data, error } = await supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw error;
   return data as RawPost | null;
 }
@@ -234,13 +256,19 @@ export async function fetchHashtagFeed(tag: string, currentUserId: string | null
     .ilike("content", `%#${tag}%`)
     .order("created_at", { ascending: false })
     .limit(100);
-  const re = new RegExp(`(^|[^a-zA-Z0-9_])#${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-zA-Z0-9_])`, "i");
+  const re = new RegExp(
+    `(^|[^a-zA-Z0-9_])#${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-zA-Z0-9_])`,
+    "i",
+  );
   const filtered = ((data as RawPost[]) ?? []).filter((p) => re.test(p.content));
   return hydrateVaaks(filtered, currentUserId);
 }
 
 /** Top hashtags from the last `hours` hours, by frequency. */
-export async function fetchTrendingHashtags(hours = 48, limit = 10): Promise<{ tag: string; count: number }[]> {
+export async function fetchTrendingHashtags(
+  hours = 48,
+  limit = 10,
+): Promise<{ tag: string; count: number }[]> {
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
   const { data } = await supabase
     .from("posts")
@@ -249,7 +277,7 @@ export async function fetchTrendingHashtags(hours = 48, limit = 10): Promise<{ t
     .ilike("content", "%#%")
     .limit(500);
   const counts = new Map<string, number>();
-  (data ?? []).forEach((row: any) => {
+  (data ?? []).forEach((row: { content: string | null }) => {
     const matches = String(row.content || "").match(/#([a-zA-Z0-9_]{2,40})/g) ?? [];
     matches.forEach((m) => {
       const tag = m.slice(1).toLowerCase();

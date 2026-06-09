@@ -1,0 +1,3 @@
+## 2026-06-09 - Single Query Regional Filtering
+**Learning:** Performing regional filtering by first fetching all profile IDs based on location and then using an `IN` clause in a second query is a significant performance anti-pattern. It leads to high memory usage on the client and potentially exceeds database query limits as the user base grows.
+**Action:** Use Supabase's `!inner` join syntax and nested PostgREST filtering (`foreignTable` in `.or()`) to perform related-data filtering in a single database trip. This keeps the data processing on the database side and drastically reduces network overhead.
