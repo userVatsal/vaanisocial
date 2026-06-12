@@ -1,0 +1,3 @@
+## 2026-06-12 - Feed Component Re-renders
+**Learning:** In feed-heavy applications like Vaani, components like `VaakCard` and `Avatar` are rendered frequently. When parent components (like the Home feed) re-fetch data, even if the data for individual posts hasn't changed, React will re-render all children by default because the data objects are new references. Using `React.memo` with a custom comparison function can significantly reduce these unnecessary re-renders.
+**Action:** Apply `React.memo` to `VaakCard` and `Avatar`, ensuring `VaakCard` uses a specific comparison function that checks for data changes beyond simple reference equality.
