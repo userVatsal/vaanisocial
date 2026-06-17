@@ -1,0 +1,3 @@
+## 2024-05-22 - Structural Equality for Inline Array Literals
+**Learning:** In this codebase, components like `VaakCard` are often passed inline array literals (e.g., `invalidateKeys={[["feed"]]}`) by parent components during the feed render loop. Since these are new array references on every parent render, standard `React.memo` (shallow comparison) fails to prevent re-renders.
+**Action:** Use a custom comparison function in `React.memo` that performs deep/structural equality checks on array props and nested object identifiers (like `vaak.id`) to ensure effective memoization. Avoid `JSON.stringify` for these checks as it is a performance anti-pattern.
