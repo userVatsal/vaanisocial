@@ -1,0 +1,3 @@
+## 2025-05-22 - [Memoization of Feed Components]
+**Learning:** In list-heavy social applications like Vaani, standard `React.memo` is often insufficient for components like `VaakCard` because parent components frequently pass props as inline literals (e.g., `invalidateKeys={[["feed"]]}`). This causes reference-based re-renders even when the data hasn't changed.
+**Action:** Always implement custom comparison functions for `React.memo` in feed components. These functions must handle structural equality for array props and identifier-based checks for nested objects (author, community, etc.) to ensure optimal performance. Ensure ALL fields used in the render output are included in the comparison to avoid stale UI.
