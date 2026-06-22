@@ -1,0 +1,3 @@
+## 2025-05-15 - [Memoizing Feed Components]
+**Learning:** Feed components like `VaakCard` and `Avatar` in this TanStack Start application undergo frequent re-renders because their parent (e.g., `Home` route) re-renders on tab switches, session changes, and query invalidations. Inline array literals for props like `invalidateKeys` cause `React.memo` to fail without a custom comparison function.
+**Action:** Always use `React.memo` for list items and implement structural equality checks for array/object props that are frequently passed as literals from parents. Use `useCallback` for all event handlers to maintain stable references.
