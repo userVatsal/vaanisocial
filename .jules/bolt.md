@@ -1,0 +1,3 @@
+## 2025-05-15 - Consolidate Auth Listeners via SessionProvider
+**Learning:** The `useSession` hook was being used in over 40 components, each setting up its own Supabase `onAuthStateChange` listener and fetching the session independently. This led to redundant network requests and memory overhead as the number of listeners grew with the component tree.
+**Action:** Centralize the auth state management in a `SessionProvider` at the root level. This ensures only one listener exists and the session state is shared across all consumers via React Context, significantly reducing initialization overhead and redundant Supabase client calls.
