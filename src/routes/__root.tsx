@@ -12,6 +12,7 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
+import { SessionProvider } from "@/hooks/use-session";
 
 function NotFoundComponent() {
   return (
@@ -19,9 +20,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="font-serif text-7xl text-t1">404</h1>
         <h2 className="mt-4 text-xl font-medium text-t1">Page not found</h2>
-        <p className="mt-2 text-sm text-t2">
-          That page doesn't exist on vaani.
-        </p>
+        <p className="mt-2 text-sm text-t2">That page doesn't exist on vaani.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -92,8 +91,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "An Indian social platform for meaningful conversations, communities and creators across Bharat and the diaspora.",
       },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp" },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp",
+      },
       { name: "google-site-verification", content: "oocwMmskFzU31HSK4CB3_pmOBlVsLLdovPI6xrIjzBo" },
       { name: "theme-color", content: "#7c3aed" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -132,7 +139,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               name: "vaani",
               url: "https://vaani.life",
               logo: "https://storage.googleapis.com/gpt-engineer-file-uploads/KMyaiPDiMFWyEIcPMhgojSYRovG2/social-images/social-1778849414977-vaani_social_image.webp",
-              description: "An Indian social platform — text-first, community-led, built for Bharat.",
+              description:
+                "An Indian social platform — text-first, community-led, built for Bharat.",
             },
             {
               "@type": "WebSite",
@@ -168,7 +176,9 @@ function AuthSync() {
   const router = useRouter();
   const queryClient = useQueryClient();
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
       router.invalidate();
       queryClient.invalidateQueries();
     });
@@ -182,9 +192,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthSync />
-      <Outlet />
-      <Toaster position="top-center" richColors closeButton />
+      <SessionProvider>
+        <AuthSync />
+        <Outlet />
+        <Toaster position="top-center" richColors closeButton />
+      </SessionProvider>
     </QueryClientProvider>
   );
 }
