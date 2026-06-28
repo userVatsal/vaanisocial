@@ -1,0 +1,3 @@
+## 2026-06-28 - [Memoization of feed components]
+**Learning:** In a social media application like Vaani, the feed (list of `VaakCard` components) is the most rendered part of the UI. Redundant re-renders of the entire list when only one item's state changes (e.g., after a like) can cause noticeable stuttering.
+**Action:** Implement `React.memo` for `VaakCard`, `Avatar`, and `ActionButton`. Use custom comparison functions for `VaakCard` to handle structural equality of props like `invalidateKeys` (often passed as inline literals) and use `useCallback` for event handlers to maintain stable references. Avoid `JSON.stringify` in memo comparators to prevent performance regressions.
