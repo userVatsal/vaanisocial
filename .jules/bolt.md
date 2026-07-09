@@ -1,0 +1,3 @@
+## 2025-05-15 - [Centralized Session and Feed Memoization]
+**Learning:** Consolidating authentication listeners into a single `SessionProvider` significantly reduces redundant network requests and event listener overhead. Additionally, custom `React.memo` comparators for complex objects like `FeedVaak` are essential to prevent unnecessary re-renders in large lists when using inline literals for props like `invalidateKeys`.
+**Action:** Always prefer a centralized session context over multiple `onAuthStateChange` calls, and implement structural equality checks for array props in memoized components.
