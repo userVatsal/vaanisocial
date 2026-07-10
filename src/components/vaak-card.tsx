@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, MessageCircle, Repeat2, Trash2, Flag, Bookmark, Share2, Pin } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,250 +70,349 @@ function renderContent(text: string) {
 function timeAgo(iso: string) {
   try {
     return formatDistanceToNowStrict(new Date(iso))
-      .replace(" seconds", "s").replace(" second", "s")
-      .replace(" minutes", "m").replace(" minute", "m")
-      .replace(" hours", "h").replace(" hour", "h")
-      .replace(" days", "d").replace(" day", "d")
-      .replace(" months", "mo").replace(" month", "mo")
-      .replace(" years", "y").replace(" year", "y");
-  } catch { return ""; }
+      .replace(" seconds", "s")
+      .replace(" second", "s")
+      .replace(" minutes", "m")
+      .replace(" minute", "m")
+      .replace(" hours", "h")
+      .replace(" hour", "h")
+      .replace(" days", "d")
+      .replace(" day", "d")
+      .replace(" months", "mo")
+      .replace(" month", "mo")
+      .replace(" years", "y")
+      .replace(" year", "y");
+  } catch {
+    return "";
+  }
 }
 
-export function VaakCard({
-  vaak,
-  invalidateKeys = [["feed"]],
-  showThread,
-}: {
-  vaak: FeedVaak;
-  invalidateKeys?: (string | undefined)[][];
-  showThread?: boolean;
-}) {
-  const { user } = useSession();
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const [replyOpen, setReplyOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
+export const VaakCard = React.memo(
+  function VaakCard({
+    vaak,
+    invalidateKeys = [["feed"]],
+    showThread,
+  }: {
+    vaak: FeedVaak;
+    invalidateKeys?: (string | undefined)[][];
+    showThread?: boolean;
+  }) {
+    const { user } = useSession();
+    const qc = useQueryClient();
+    const navigate = useNavigate();
+    const [replyOpen, setReplyOpen] = useState(false);
+    const [reportOpen, setReportOpen] = useState(false);
 
-  const invalidate = () => {
-    invalidateKeys.forEach((k) => qc.invalidateQueries({ queryKey: k }));
-  };
+    const invalidate = useCallback(() => {
+      invalidateKeys.forEach((k) => qc.invalidateQueries({ queryKey: k }));
+    }, [invalidateKeys, qc]);
 
-  const like = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Sign in to like");
-      if (vaak.liked) {
-        await supabase.from("likes").delete()
-          .eq("user_id", user.id).eq("post_id", vaak.id);
-      } else {
-        await supabase.from("likes").insert({ user_id: user.id, post_id: vaak.id });
-      }
-    },
-    onSuccess: invalidate,
-    onError: (e: Error) => toast.error(e.message),
-  });
+    const like = useMutation({
+      mutationFn: async () => {
+        if (!user) throw new Error("Sign in to like");
+        if (vaak.liked) {
+          await supabase.from("likes").delete().eq("user_id", user.id).eq("post_id", vaak.id);
+        } else {
+          await supabase.from("likes").insert({ user_id: user.id, post_id: vaak.id });
+        }
+      },
+      onSuccess: invalidate,
+      onError: (e: Error) => toast.error(e.message),
+    });
 
-  const repost = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Sign in to repost");
-      if (vaak.reposted) {
-        await supabase.from("reposts").delete()
-          .eq("user_id", user.id).eq("post_id", vaak.id);
-      } else {
-        await supabase.from("reposts").insert({ user_id: user.id, post_id: vaak.id });
-      }
-    },
-    onSuccess: invalidate,
-    onError: (e: Error) => toast.error(e.message),
-  });
+    const repost = useMutation({
+      mutationFn: async () => {
+        if (!user) throw new Error("Sign in to repost");
+        if (vaak.reposted) {
+          await supabase.from("reposts").delete().eq("user_id", user.id).eq("post_id", vaak.id);
+        } else {
+          await supabase.from("reposts").insert({ user_id: user.id, post_id: vaak.id });
+        }
+      },
+      onSuccess: invalidate,
+      onError: (e: Error) => toast.error(e.message),
+    });
 
-  const remove = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("posts").delete().eq("id", vaak.id);
-      if (error) throw error;
-    },
-    onSuccess: () => { toast.success("Post deleted"); invalidate(); },
-    onError: (e: Error) => toast.error(e.message),
-  });
+    const remove = useMutation({
+      mutationFn: async () => {
+        const { error } = await supabase.from("posts").delete().eq("id", vaak.id);
+        if (error) throw error;
+      },
+      onSuccess: () => {
+        toast.success("Post deleted");
+        invalidate();
+      },
+      onError: (e: Error) => toast.error(e.message),
+    });
 
-  const bookmark = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Sign in to bookmark");
-      if (vaak.bookmarked) {
-        await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("post_id", vaak.id);
-      } else {
-        await supabase.from("bookmarks").insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
-      }
-    },
-    onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
-    onError: (e: Error) => toast.error(e.message),
-  });
+    const bookmark = useMutation({
+      mutationFn: async () => {
+        if (!user) throw new Error("Sign in to bookmark");
+        if (vaak.bookmarked) {
+          await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("post_id", vaak.id);
+        } else {
+          await supabase
+            .from("bookmarks")
+            .insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
+        }
+      },
+      onSuccess: () => {
+        invalidate();
+        qc.invalidateQueries({ queryKey: ["bookmarks"] });
+      },
+      onError: (e: Error) => toast.error(e.message),
+    });
 
-  const share = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const url = `${window.location.origin}/post/${vaak.id}`;
-    const text = vaak.content.slice(0, 100);
-    try {
-      if (typeof navigator !== "undefined" && (navigator as any).share) {
-        await (navigator as any).share({ url, text, title: "vaani" });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast.success("Link copied");
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(url);
-        toast.success("Link copied");
-      } catch {
-        toast.error("Couldn't share");
-      }
-    }
-  };
+    const share = useCallback(
+      async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        const url = `${window.location.origin}/post/${vaak.id}`;
+        const text = vaak.content.slice(0, 100);
+        try {
+          if (typeof navigator !== "undefined" && "share" in navigator) {
+            await navigator.share({ url, text, title: "vaani" });
+          } else {
+            await navigator.clipboard.writeText(url);
+            toast.success("Link copied");
+          }
+        } catch {
+          try {
+            await navigator.clipboard.writeText(url);
+            toast.success("Link copied");
+          } catch {
+            toast.error("Couldn't share");
+          }
+        }
+      },
+      [vaak.id, vaak.content],
+    );
 
-  const goThread = () => navigate({ to: "/post/$id", params: { id: vaak.id } });
+    const goThread = useCallback(
+      () => navigate({ to: "/post/$id", params: { id: vaak.id } }),
+      [navigate, vaak.id],
+    );
 
-  return (
-    <article
-      className="group cursor-pointer border-b border-g2 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5"
-      onClick={goThread}
-    >
-      {vaak.is_pinned && (
-        <div className="mb-2 flex items-center gap-1.5 pl-12 text-xs text-t2">
-          <Pin className="h-3.5 w-3.5" />
-          <span>Pinned post</span>
-        </div>
-      )}
-      {vaak.reposted_by && (
-        <div className="mb-2 flex items-center gap-2 pl-12 text-xs text-t2">
-          <Repeat2 className="h-3.5 w-3.5" />
-          <span>@{vaak.reposted_by.username} reposted</span>
-        </div>
-      )}
-      <div className="flex gap-3">
-        {vaak.author && (
-          <Link
-            to="/profile/$username"
-            params={{ username: vaak.author.username }}
-            onClick={(e) => e.stopPropagation()}
-            className="shrink-0"
-          >
-            <Avatar
-              src={vaak.author.avatar_url}
-              username={vaak.author.username}
-              name={vaak.author.name}
-              size={44}
-            />
-          </Link>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-sm">
-            {vaak.author && (
-              <Link
-                to="/profile/$username"
-                params={{ username: vaak.author.username }}
-                onClick={(e) => e.stopPropagation()}
-                className="truncate font-medium text-t1 hover:underline"
-              >
-                {vaak.author.name}
-              </Link>
-            )}
-            <span className="truncate text-t2">@{vaak.author?.username}</span>
-            <span className="text-t3">·</span>
-            <span className="shrink-0 text-t2">{timeAgo(vaak.created_at)}</span>
-            {vaak.sabha && (
-              <>
-                <span className="text-t3">·</span>
-                <Link
-                  to="/communities/$slug"
-                  params={{ slug: vaak.sabha.slug }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate text-pu hover:underline"
-                >
-                  {vaak.sabha.name}
-                </Link>
-              </>
-            )}
-            {user?.id === vaak.user_id ? (
-              <button
-                onClick={(e) => { e.stopPropagation(); if (confirm("Delete this post?")) remove.mutate(); }}
-                className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
-                title="Delete"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            ) : user ? (
-              <button
-                onClick={(e) => { e.stopPropagation(); setReportOpen(true); }}
-                className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
-                title="Report"
-              >
-                <Flag className="h-4 w-4" />
-              </button>
-            ) : null}
+    const handleRemove = useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (confirm("Delete this post?")) remove.mutate();
+      },
+      [remove],
+    );
+
+    const handleReport = useCallback((e: React.MouseEvent) => {
+      e.stopPropagation();
+      setReportOpen(true);
+    }, []);
+
+    const handleReply = useCallback((e: React.MouseEvent) => {
+      e.stopPropagation();
+      setReplyOpen(true);
+    }, []);
+
+    const handleRepost = useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation();
+        repost.mutate();
+      },
+      [repost],
+    );
+
+    const handleLike = useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation();
+        like.mutate();
+      },
+      [like],
+    );
+
+    const handleBookmark = useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation();
+        bookmark.mutate();
+      },
+      [bookmark],
+    );
+
+    return (
+      <article
+        className="group cursor-pointer border-b border-g2 px-4 py-4 transition-colors hover:bg-g1/40 md:px-5"
+        onClick={goThread}
+      >
+        {vaak.is_pinned && (
+          <div className="mb-2 flex items-center gap-1.5 pl-12 text-xs text-t2">
+            <Pin className="h-3.5 w-3.5" />
+            <span>Pinned post</span>
           </div>
-          <p className="mt-1 whitespace-pre-wrap break-words text-[15.5px] leading-snug text-t1">
-            {renderContent(vaak.content)}
-          </p>
-          {vaak.image_url && (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-g2">
-              <img
-                src={vaak.image_url}
-                alt="Post attachment"
-                loading="lazy"
-                className="max-h-[520px] w-full object-cover"
-                onClick={(e) => e.stopPropagation()}
+        )}
+        {vaak.reposted_by && (
+          <div className="mb-2 flex items-center gap-2 pl-12 text-xs text-t2">
+            <Repeat2 className="h-3.5 w-3.5" />
+            <span>@{vaak.reposted_by.username} reposted</span>
+          </div>
+        )}
+        <div className="flex gap-3">
+          {vaak.author && (
+            <Link
+              to="/profile/$username"
+              params={{ username: vaak.author.username }}
+              onClick={(e) => e.stopPropagation()}
+              className="shrink-0"
+            >
+              <Avatar
+                src={vaak.author.avatar_url}
+                username={vaak.author.username}
+                name={vaak.author.name}
+                size={44}
+              />
+            </Link>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-sm">
+              {vaak.author && (
+                <Link
+                  to="/profile/$username"
+                  params={{ username: vaak.author.username }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="truncate font-medium text-t1 hover:underline"
+                >
+                  {vaak.author.name}
+                </Link>
+              )}
+              <span className="truncate text-t2">@{vaak.author?.username}</span>
+              <span className="text-t3">·</span>
+              <span className="shrink-0 text-t2">{timeAgo(vaak.created_at)}</span>
+              {vaak.sabha && (
+                <>
+                  <span className="text-t3">·</span>
+                  <Link
+                    to="/communities/$slug"
+                    params={{ slug: vaak.sabha.slug }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="truncate text-pu hover:underline"
+                  >
+                    {vaak.sabha.name}
+                  </Link>
+                </>
+              )}
+              {user?.id === vaak.user_id ? (
+                <button
+                  onClick={handleRemove}
+                  className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
+                  title="Delete"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              ) : user ? (
+                <button
+                  onClick={handleReport}
+                  className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
+                  title="Report"
+                >
+                  <Flag className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-1 whitespace-pre-wrap break-words text-[15.5px] leading-snug text-t1">
+              {renderContent(vaak.content)}
+            </p>
+            {vaak.image_url && (
+              <div className="mt-3 overflow-hidden rounded-2xl border border-g2">
+                <img
+                  src={vaak.image_url}
+                  alt="Post attachment"
+                  loading="lazy"
+                  className="max-h-[520px] w-full object-cover"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
+            )}
+            <div className="mt-3 flex items-center gap-1 text-t2">
+              <ActionButton
+                icon={MessageCircle}
+                count={vaak.replies}
+                onClick={handleReply}
+                hoverClass="hover:bg-pu/10 hover:text-pu"
+              />
+              <ActionButton
+                icon={Repeat2}
+                count={vaak.reposts}
+                active={vaak.reposted}
+                activeClass="text-orange"
+                onClick={handleRepost}
+                hoverClass="hover:bg-orange/10 hover:text-orange"
+              />
+              <ActionButton
+                icon={Heart}
+                count={vaak.likes}
+                active={vaak.liked}
+                activeClass="text-pu fill-pu"
+                filled={vaak.liked}
+                onClick={handleLike}
+                hoverClass="hover:bg-pu/10 hover:text-pu"
+              />
+              <ActionButton
+                icon={Bookmark}
+                count={0}
+                active={!!vaak.bookmarked}
+                activeClass="text-pu fill-pu"
+                filled={!!vaak.bookmarked}
+                onClick={handleBookmark}
+                hoverClass="hover:bg-pu/10 hover:text-pu"
+              />
+              <ActionButton
+                icon={Share2}
+                count={0}
+                onClick={share}
+                hoverClass="hover:bg-pu/10 hover:text-pu"
               />
             </div>
-          )}
-          <div className="mt-3 flex items-center gap-1 text-t2">
-            <ActionButton
-              icon={MessageCircle}
-              count={vaak.replies}
-              onClick={(e) => { e.stopPropagation(); setReplyOpen(true); }}
-              hoverClass="hover:bg-pu/10 hover:text-pu"
-            />
-            <ActionButton
-              icon={Repeat2}
-              count={vaak.reposts}
-              active={vaak.reposted}
-              activeClass="text-orange"
-              onClick={(e) => { e.stopPropagation(); repost.mutate(); }}
-              hoverClass="hover:bg-orange/10 hover:text-orange"
-            />
-            <ActionButton
-              icon={Heart}
-              count={vaak.likes}
-              active={vaak.liked}
-              activeClass="text-pu fill-pu"
-              filled={vaak.liked}
-              onClick={(e) => { e.stopPropagation(); like.mutate(); }}
-              hoverClass="hover:bg-pu/10 hover:text-pu"
-            />
-            <ActionButton
-              icon={Bookmark}
-              count={0}
-              active={!!vaak.bookmarked}
-              activeClass="text-pu fill-pu"
-              filled={!!vaak.bookmarked}
-              onClick={(e) => { e.stopPropagation(); bookmark.mutate(); }}
-              hoverClass="hover:bg-pu/10 hover:text-pu"
-            />
-            <ActionButton
-              icon={Share2}
-              count={0}
-              onClick={share}
-              hoverClass="hover:bg-pu/10 hover:text-pu"
-            />
+            {showThread && <span className="sr-only">Open thread</span>}
           </div>
-          {showThread && <span className="sr-only">Open thread</span>}
         </div>
-      </div>
-      <ComposerDialog open={replyOpen} onOpenChange={setReplyOpen} replyTo={vaak.id} />
-      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="post" targetId={vaak.id} />
-    </article>
-  );
-}
+        <ComposerDialog open={replyOpen} onOpenChange={setReplyOpen} replyTo={vaak.id} />
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          targetType="post"
+          targetId={vaak.id}
+        />
+      </article>
+    );
+  },
+  (prev, next) => {
+    // Custom comparison to prevent re-renders unless data actually changed.
+    // We check only the essential properties that affect rendering.
+    return (
+      prev.vaak.id === next.vaak.id &&
+      prev.vaak.content === next.vaak.content &&
+      prev.vaak.likes === next.vaak.likes &&
+      prev.vaak.replies === next.vaak.replies &&
+      prev.vaak.reposts === next.vaak.reposts &&
+      prev.vaak.liked === next.vaak.liked &&
+      prev.vaak.reposted === next.vaak.reposted &&
+      prev.vaak.bookmarked === next.vaak.bookmarked &&
+      prev.vaak.image_url === next.vaak.image_url &&
+      prev.vaak.is_pinned === next.vaak.is_pinned &&
+      prev.vaak.author?.avatar_url === next.vaak.author?.avatar_url &&
+      prev.vaak.author?.name === next.vaak.author?.name &&
+      prev.vaak.sabha?.slug === next.vaak.sabha?.slug &&
+      prev.vaak.reposted_by?.username === next.vaak.reposted_by?.username &&
+      prev.showThread === next.showThread &&
+      (prev.invalidateKeys === next.invalidateKeys ||
+        (Array.isArray(prev.invalidateKeys) &&
+          Array.isArray(next.invalidateKeys) &&
+          prev.invalidateKeys.length === next.invalidateKeys.length &&
+          prev.invalidateKeys.every(
+            (key, i) =>
+              key.length === next.invalidateKeys?.[i].length &&
+              key.every((part, j) => part === next.invalidateKeys?.[i][j]),
+          )))
+    );
+  },
+);
 
-function ActionButton({
+const ActionButton = React.memo(function ActionButton({
   icon: Icon,
   count,
   onClick,
@@ -322,7 +421,7 @@ function ActionButton({
   filled,
   hoverClass = "",
 }: {
-  icon: typeof Heart;
+  icon: React.ElementType;
   count: number;
   onClick: (e: React.MouseEvent) => void;
   active?: boolean;
@@ -339,4 +438,4 @@ function ActionButton({
       <span className="tabular-nums">{count > 0 ? count : ""}</span>
     </button>
   );
-}
+});
