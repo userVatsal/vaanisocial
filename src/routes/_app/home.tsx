@@ -6,6 +6,8 @@ import { fetchFeed, fetchRegionFeed } from "@/lib/vaaks";
 import { VaakCard } from "@/components/vaak-card";
 import { VaakComposer } from "@/components/vaak-composer";
 
+const FEED_INVALIDATE_KEYS = [["feed"]];
+
 export const Route = createFileRoute("/_app/home")({
   head: () => ({ meta: [{ title: "Feed — vaani" }] }),
   component: Home,
@@ -16,7 +18,7 @@ const tabs = [
   { id: "india", label: "India" },
   { id: "world", label: "World" },
 ] as const;
-type TabId = typeof tabs[number]["id"];
+type TabId = (typeof tabs)[number]["id"];
 
 function Home() {
   const { user } = useSession();
@@ -25,9 +27,7 @@ function Home() {
   const { data: vaaks, isLoading } = useQuery({
     queryKey: ["feed", tab, user?.id ?? null],
     queryFn: () =>
-      tab === "feed"
-        ? fetchFeed(user?.id ?? null)
-        : fetchRegionFeed(tab, user?.id ?? null),
+      tab === "feed" ? fetchFeed(user?.id ?? null) : fetchRegionFeed(tab, user?.id ?? null),
   });
 
   return (
@@ -44,7 +44,9 @@ function Home() {
               }`}
             >
               {t.label}
-              {tab === t.id && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-pu" />}
+              {tab === t.id && (
+                <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-pu" />
+              )}
             </button>
           ))}
         </div>
@@ -60,7 +62,13 @@ function Home() {
         ) : !vaaks || vaaks.length === 0 ? (
           <EmptyFeed tab={tab} />
         ) : (
-          vaaks.map((v) => <VaakCard key={`${v.id}-${v.reposted_by?.username ?? "o"}`} vaak={v} invalidateKeys={[["feed"]]} />)
+          vaaks.map((v) => (
+            <VaakCard
+              key={`${v.id}-${v.reposted_by?.username ?? "o"}`}
+              vaak={v}
+              invalidateKeys={FEED_INVALIDATE_KEYS}
+            />
+          ))
         )}
       </div>
     </>
@@ -88,9 +96,11 @@ function FeedSkeleton() {
 
 function EmptyFeed({ tab }: { tab: TabId }) {
   const headline =
-    tab === "india" ? "Quiet from India right now."
-    : tab === "world" ? "No posts from outside India yet."
-    : "It's quiet here.";
+    tab === "india"
+      ? "Quiet from India right now."
+      : tab === "world"
+        ? "No posts from outside India yet."
+        : "It's quiet here.";
   const sub =
     tab === "feed"
       ? "Share the first post and start a conversation."
