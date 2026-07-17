@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_app/bookmarks")({
   component: BookmarksPage,
 });
 
+const BOOKMARKS_INVALIDATE_KEYS = [["bookmarks"], ["bookmark-vaaks"]];
+
 function BookmarksPage() {
   const { user } = useSession();
   const { data: rows, isLoading } = useQuery({
@@ -27,9 +29,17 @@ function BookmarksPage() {
   });
 
   const { data: vaaks } = useQuery({
-    queryKey: ["bookmark-vaaks", user?.id, (rows ?? []).map((r: any) => r.post_id).join(",")],
+    queryKey: [
+      "bookmark-vaaks",
+      user?.id,
+      (rows ?? []).map((r: { post_id: string }) => r.post_id).join(","),
+    ],
     enabled: !!user && !!rows && rows.length > 0,
-    queryFn: () => fetchVaaksByIds((rows ?? []).map((r: any) => r.post_id), user?.id ?? null),
+    queryFn: () =>
+      fetchVaaksByIds(
+        (rows ?? []).map((r: { post_id: string }) => r.post_id),
+        user?.id ?? null,
+      ),
   });
 
   return (
@@ -51,7 +61,7 @@ function BookmarksPage() {
         <p className="px-5 py-12 text-center text-sm text-t2">Loading…</p>
       ) : (
         vaaks.map((v) => (
-          <VaakCard key={v.id} vaak={v} invalidateKeys={[["bookmarks"], ["bookmark-vaaks"]]} />
+          <VaakCard key={v.id} vaak={v} invalidateKeys={BOOKMARKS_INVALIDATE_KEYS} />
         ))
       )}
     </div>
