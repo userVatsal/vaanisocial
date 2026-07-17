@@ -19,7 +19,9 @@ const filters = [
   { id: "communities", label: "Communities" },
   { id: "posts", label: "Posts" },
 ] as const;
-type FilterId = typeof filters[number]["id"];
+type FilterId = (typeof filters)[number]["id"];
+
+const SEARCH_INVALIDATE_KEYS = [["search-vaaks"]];
 
 function SearchPage() {
   const { user } = useSession();
@@ -105,7 +107,9 @@ function SearchPage() {
                 }`}
               >
                 {f.label}
-                {filter === f.id && <span className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-pu" />}
+                {filter === f.id && (
+                  <span className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-pu" />
+                )}
               </button>
             ))}
           </div>
@@ -119,7 +123,9 @@ function SearchPage() {
             <h2>Trending in Bharat</h2>
           </div>
           {!trending || trending.length === 0 ? (
-            <p className="mt-3 text-sm text-t2">No trending hashtags yet — be the first to start one.</p>
+            <p className="mt-3 text-sm text-t2">
+              No trending hashtags yet — be the first to start one.
+            </p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-2">
               {trending.map((t) => (
@@ -143,11 +149,18 @@ function SearchPage() {
               <ul className="divide-y divide-g2">
                 {people.map((p) => (
                   <li key={p.id}>
-                    <Link to="/profile/$username" params={{ username: p.username }} className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5">
+                    <Link
+                      to="/profile/$username"
+                      params={{ username: p.username }}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5"
+                    >
                       <Avatar src={p.avatar_url} username={p.username} name={p.name} size={40} />
                       <div className="min-w-0">
                         <div className="truncate font-medium text-t1">{p.name}</div>
-                        <div className="truncate text-xs text-t2">@{p.username}{p.bio ? ` · ${p.bio}` : ""}</div>
+                        <div className="truncate text-xs text-t2">
+                          @{p.username}
+                          {p.bio ? ` · ${p.bio}` : ""}
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -160,13 +173,20 @@ function SearchPage() {
               <ul className="divide-y divide-g2">
                 {sabhas.map((s) => (
                   <li key={s.id}>
-                    <Link to="/communities/$slug" params={{ slug: s.slug }} className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5">
+                    <Link
+                      to="/communities/$slug"
+                      params={{ slug: s.slug }}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-g1/40 md:px-5"
+                    >
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-g1 text-pu">
                         <Users className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
                         <div className="truncate font-medium text-t1">{s.name}</div>
-                        <div className="truncate text-xs text-t2">/{s.slug}{s.description ? ` · ${s.description}` : ""}</div>
+                        <div className="truncate text-xs text-t2">
+                          /{s.slug}
+                          {s.description ? ` · ${s.description}` : ""}
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -176,16 +196,18 @@ function SearchPage() {
           )}
           {showVaaks && vaaks && vaaks.length > 0 && (
             <Section title="Posts">
-              {vaaks.map((v) => <VaakCard key={v.id} vaak={v} invalidateKeys={[["search-vaaks"]]} />)}
+              {vaaks.map((v) => (
+                <VaakCard key={v.id} vaak={v} invalidateKeys={SEARCH_INVALIDATE_KEYS} />
+              ))}
             </Section>
           )}
           {((showPeople && people && people.length === 0) || !showPeople) &&
-           ((showSabhas && sabhas && sabhas.length === 0) || !showSabhas) &&
-           ((showVaaks && vaaks && vaaks.length === 0) || !showVaaks) && (
-            <div className="mx-4 surface-card p-10 text-center md:mx-5">
-              <p className="text-t2">No results for "{term}".</p>
-            </div>
-          )}
+            ((showSabhas && sabhas && sabhas.length === 0) || !showSabhas) &&
+            ((showVaaks && vaaks && vaaks.length === 0) || !showVaaks) && (
+              <div className="mx-4 surface-card p-10 text-center md:mx-5">
+                <p className="text-t2">No results for "{term}".</p>
+              </div>
+            )}
         </div>
       )}
     </>
