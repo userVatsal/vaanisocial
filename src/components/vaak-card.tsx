@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, MessageCircle, Repeat2, Trash2, Flag, Bookmark, Share2, Pin } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import React, { useState } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,16 +70,24 @@ function renderContent(text: string) {
 function timeAgo(iso: string) {
   try {
     return formatDistanceToNowStrict(new Date(iso))
-      .replace(" seconds", "s").replace(" second", "s")
-      .replace(" minutes", "m").replace(" minute", "m")
-      .replace(" hours", "h").replace(" hour", "h")
-      .replace(" days", "d").replace(" day", "d")
-      .replace(" months", "mo").replace(" month", "mo")
-      .replace(" years", "y").replace(" year", "y");
-  } catch { return ""; }
+      .replace(" seconds", "s")
+      .replace(" second", "s")
+      .replace(" minutes", "m")
+      .replace(" minute", "m")
+      .replace(" hours", "h")
+      .replace(" hour", "h")
+      .replace(" days", "d")
+      .replace(" day", "d")
+      .replace(" months", "mo")
+      .replace(" month", "mo")
+      .replace(" years", "y")
+      .replace(" year", "y");
+  } catch {
+    return "";
+  }
 }
 
-export function VaakCard({
+function InnerVaakCard({
   vaak,
   invalidateKeys = [["feed"]],
   showThread,
@@ -102,8 +110,7 @@ export function VaakCard({
     mutationFn: async () => {
       if (!user) throw new Error("Sign in to like");
       if (vaak.liked) {
-        await supabase.from("likes").delete()
-          .eq("user_id", user.id).eq("post_id", vaak.id);
+        await supabase.from("likes").delete().eq("user_id", user.id).eq("post_id", vaak.id);
       } else {
         await supabase.from("likes").insert({ user_id: user.id, post_id: vaak.id });
       }
@@ -116,8 +123,7 @@ export function VaakCard({
     mutationFn: async () => {
       if (!user) throw new Error("Sign in to repost");
       if (vaak.reposted) {
-        await supabase.from("reposts").delete()
-          .eq("user_id", user.id).eq("post_id", vaak.id);
+        await supabase.from("reposts").delete().eq("user_id", user.id).eq("post_id", vaak.id);
       } else {
         await supabase.from("reposts").insert({ user_id: user.id, post_id: vaak.id });
       }
@@ -131,7 +137,10 @@ export function VaakCard({
       const { error } = await supabase.from("posts").delete().eq("id", vaak.id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Post deleted"); invalidate(); },
+    onSuccess: () => {
+      toast.success("Post deleted");
+      invalidate();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -141,10 +150,15 @@ export function VaakCard({
       if (vaak.bookmarked) {
         await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("post_id", vaak.id);
       } else {
-        await supabase.from("bookmarks").insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
+        await supabase
+          .from("bookmarks")
+          .insert({ user_id: user.id, post_id: vaak.id, folder: "Saved" });
       }
     },
-    onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
+    onSuccess: () => {
+      invalidate();
+      qc.invalidateQueries({ queryKey: ["bookmarks"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -234,7 +248,10 @@ export function VaakCard({
             )}
             {user?.id === vaak.user_id ? (
               <button
-                onClick={(e) => { e.stopPropagation(); if (confirm("Delete this post?")) remove.mutate(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm("Delete this post?")) remove.mutate();
+                }}
                 className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
                 title="Delete"
               >
@@ -242,7 +259,10 @@ export function VaakCard({
               </button>
             ) : user ? (
               <button
-                onClick={(e) => { e.stopPropagation(); setReportOpen(true); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setReportOpen(true);
+                }}
                 className="ml-auto rounded-lg p-1.5 text-t3 opacity-0 transition-opacity hover:bg-g1 hover:text-destructive group-hover:opacity-100"
                 title="Report"
               >
@@ -268,7 +288,10 @@ export function VaakCard({
             <ActionButton
               icon={MessageCircle}
               count={vaak.replies}
-              onClick={(e) => { e.stopPropagation(); setReplyOpen(true); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setReplyOpen(true);
+              }}
               hoverClass="hover:bg-pu/10 hover:text-pu"
             />
             <ActionButton
@@ -276,7 +299,10 @@ export function VaakCard({
               count={vaak.reposts}
               active={vaak.reposted}
               activeClass="text-orange"
-              onClick={(e) => { e.stopPropagation(); repost.mutate(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                repost.mutate();
+              }}
               hoverClass="hover:bg-orange/10 hover:text-orange"
             />
             <ActionButton
@@ -285,7 +311,10 @@ export function VaakCard({
               active={vaak.liked}
               activeClass="text-pu fill-pu"
               filled={vaak.liked}
-              onClick={(e) => { e.stopPropagation(); like.mutate(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                like.mutate();
+              }}
               hoverClass="hover:bg-pu/10 hover:text-pu"
             />
             <ActionButton
@@ -294,7 +323,10 @@ export function VaakCard({
               active={!!vaak.bookmarked}
               activeClass="text-pu fill-pu"
               filled={!!vaak.bookmarked}
-              onClick={(e) => { e.stopPropagation(); bookmark.mutate(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                bookmark.mutate();
+              }}
               hoverClass="hover:bg-pu/10 hover:text-pu"
             />
             <ActionButton
@@ -308,10 +340,51 @@ export function VaakCard({
         </div>
       </div>
       <ComposerDialog open={replyOpen} onOpenChange={setReplyOpen} replyTo={vaak.id} />
-      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="post" targetId={vaak.id} />
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        targetType="post"
+        targetId={vaak.id}
+      />
     </article>
   );
 }
+
+// Custom structural equality check for invalidateKeys arrays which are frequently
+// declared as inline literals in parents.
+function areInvalidateKeysEqual(
+  prev: (string | undefined)[][] | undefined,
+  next: (string | undefined)[][] | undefined,
+): boolean {
+  if (prev === next) return true;
+  if (!prev || !next) return false;
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    const pSub = prev[i];
+    const nSub = next[i];
+    if (pSub === nSub) continue;
+    if (!pSub || !nSub) return false;
+    if (pSub.length !== nSub.length) return false;
+    for (let j = 0; j < pSub.length; j++) {
+      if (pSub[j] !== nSub[j]) return false;
+    }
+  }
+  return true;
+}
+
+export const VaakCard = React.memo(InnerVaakCard, (prevProps, nextProps) => {
+  // Deep/referential checks on showThread
+  if (prevProps.showThread !== nextProps.showThread) return false;
+
+  // Custom structural equality check on invalidateKeys
+  if (!areInvalidateKeysEqual(prevProps.invalidateKeys, nextProps.invalidateKeys)) {
+    return false;
+  }
+
+  // Referential check on vaak object (Query caching ensures vaak references are stable
+  // during query fetches unless the content actually changed).
+  return prevProps.vaak === nextProps.vaak;
+});
 
 function ActionButton({
   icon: Icon,
@@ -322,7 +395,7 @@ function ActionButton({
   filled,
   hoverClass = "",
 }: {
-  icon: typeof Heart;
+  icon: React.ElementType;
   count: number;
   onClick: (e: React.MouseEvent) => void;
   active?: boolean;
