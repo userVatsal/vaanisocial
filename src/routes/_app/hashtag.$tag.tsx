@@ -1,5 +1,6 @@
 import { createFileRoute, useParams, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { Hash, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
@@ -20,6 +21,10 @@ function HashtagPage() {
   const { tag } = useParams({ from: "/_app/hashtag/$tag" });
   const { user } = useSession();
   const tagLower = tag.toLowerCase();
+  const invalidateKeys = useMemo(
+    () => [["hashtag", tagLower, user?.id ?? undefined]],
+    [tagLower, user?.id],
+  );
 
   const { data: vaaks, isLoading } = useQuery({
     queryKey: ["hashtag", tagLower, user?.id ?? null],
@@ -99,7 +104,7 @@ function HashtagPage() {
       ) : (
         <ul className="divide-y divide-g2">
           {vaaks.map((v) => (
-            <VaakCard key={v.id} vaak={v} invalidateKeys={[["hashtag", tagLower, user?.id ?? undefined]]} />
+            <VaakCard key={v.id} vaak={v} invalidateKeys={invalidateKeys} />
           ))}
         </ul>
       )}
